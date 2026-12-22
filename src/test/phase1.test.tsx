@@ -4,10 +4,27 @@ import { describe, expect, it } from "vitest";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { AppShell } from "@/components/layout/app-shell";
 import { APP_NAV_ITEMS } from "@/config/navigation";
+import { AuthContext, type AuthContextValue } from "@/features/auth/auth-context";
 import { DashboardPage } from "@/features/dashboard/dashboard-page";
 import { LandingPage } from "@/features/landing/landing-page";
 import { ModulePlaceholderPage } from "@/features/placeholders/module-placeholder-page";
 import { SettingsPage } from "@/features/settings/settings-page";
+
+const testAuthValue: AuthContextValue = {
+  configured: false,
+  loading: false,
+  session: null,
+  user: null,
+  emailVerified: false,
+  isRecoverySession: false,
+  profile: null,
+  profileStatus: "idle",
+  profileError: null,
+  refreshProfile: async () => {},
+  setProfile: () => {},
+  clearRecoveryState: () => {},
+  signOut: async () => {},
+};
 
 function renderRoute(initialEntry: string) {
   const placeholderRoutes = APP_NAV_ITEMS.filter(
@@ -34,7 +51,9 @@ function renderRoute(initialEntry: string) {
 
   return render(
     <ThemeProvider>
-      <RouterProvider router={router} />
+      <AuthContext.Provider value={testAuthValue}>
+        <RouterProvider router={router} />
+      </AuthContext.Provider>
     </ThemeProvider>,
   );
 }

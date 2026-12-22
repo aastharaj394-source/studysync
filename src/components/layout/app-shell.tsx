@@ -4,6 +4,9 @@ import {
   ArrowLeft,
   Bell,
   ChevronRight,
+  Compass,
+  Database,
+  LogOut,
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
@@ -15,11 +18,14 @@ import { toast } from "sonner";
 import { APP_NAV_ITEMS, findNavItemByPath, NAV_GROUPS } from "@/config/navigation";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Alert } from "@/components/ui/alert";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
+import { useAuth } from "@/features/auth/use-auth";
+import { getDisplayInitials, getFriendlyAuthError } from "@/features/auth/validation";
 import { cn } from "@/lib/utils";
 
 const SIDEBAR_STORAGE_KEY = "studysync-sidebar-collapsed";
@@ -38,12 +44,34 @@ function readCollapsedState(): boolean {
 export function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, profile, profileStatus, profileError, signOut } = useAuth();
   const [collapsed, setCollapsed] = useState<boolean>(() => readCollapsedState());
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocusedPath, setSearchFocusedPath] = useState<string | null>(null);
   const [notificationsOpenPath, setNotificationsOpenPath] = useState<string | null>(null);
   const [profileOpenPath, setProfileOpenPath] = useState<string | null>(null);
+
+  const displayName =
+    profile?.full_name ||
+    (typeof user?.user_metadata?.full_name === "string" && user.user_metadata.full_name) ||
+    user?.email ||
+    "StudySync Student";
+  const displayInitials = getDisplayInitials(displayName);
+  const shortLabel = displayName.includes("@")
+    ? (displayName.split("@")[0] ?? "Account")
+    : (displayName.split(/\s+/)[0] ?? "Account");
+
+  async function handleSignOut() {
+    setProfileOpenPath(null);
+    try {
+      await signOut();
+      toast.success("Signed out safely");
+      navigate("/login", { replace: true });
+    } catch (error) {
+      toast.error(getFriendlyAuthError(error));
+    }
+  }
 
   const mobileOpen = mobileOpenPath === location.pathname;
   const searchFocused = searchFocusedPath === location.pathname;
@@ -222,10 +250,12 @@ export function AppShell() {
             <div className="rounded-xl border border-dashed border-border bg-muted/45 p-3 text-xs text-muted-foreground">
               <div className="flex items-center gap-1.5 font-semibold text-foreground">
                 <ShieldAlert className="h-3.5 w-3.5 text-warning" />
-                Phase 1 UI Preview
+                {profileStatus === "missing_schema" ? "Phase 2 Setup Pending" : "Phase 2 Workspace"}
               </div>
               <p className="mt-1 leading-relaxed">
-                Sample data only. Real Supabase auth &amp; database connect in Phase 2.
+                {profileStatus === "missing_schema"
+                  ? "Auth UI is ready. Reconnect Supabase MCP to apply database migrations."
+                  : "Email/password auth, onboarding, and settings are connected."}
               </p>
             </div>
           )}
@@ -464,22 +494,22 @@ export function AppShell() {
                 }}
                 className="inline-flex items-center gap-2 rounded-full border border-border bg-card p-1 pr-2.5 text-left transition-colors hover:bg-muted cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Avatar initials="SS" size="sm" />
-                <span className="hidden text-xs font-semibold text-foreground sm:inline">
-                  Preview
+                <Avatar initials={displayInitials} size="sm" />
+                <span className="hidden max-w-[96px] truncate text-xs font-semibold text-foreground sm:inline">
+                  {user ? shortLabel : "Account"}
                 </span>
               </button>
 
               {profileOpen && (
                 <div className="absolute right-0 top-12 z-40 w-64 rounded-2xl border border-border bg-popover p-4 shadow-xl">
                   <div className="flex items-center gap-3">
-                    <Avatar initials="SS" size="md" />
+                    <Avatar initials={displayInitials} size="md" />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-foreground">
-                        Preview Student
+                        {displayName}
                       </p>
                       <p className="truncate text-xs text-muted-foreground">
-                        Auth connects in Phase 2
+                        {user?.email ?? "Not signed in"}
                       </p>
                     </div>
                   </div>
@@ -495,7 +525,7 @@ export function AppShell() {
                       }}
                     >
                       <SettingsIcon className="h-4 w-4" />
-                      Preferences &amp; Theme
+                      Settings &amp; Security
                     </Button>
                     <Button
                       variant="ghost"
@@ -503,12 +533,23 @@ export function AppShell() {
                       className="w-full justify-start"
                       onClick={() => {
                         setProfileOpenPath(null);
-                        toast.info("Email & password authentication arrives in Phase 2.");
+                        navigate("/onboarding");
                       }}
                     >
-                      <ShieldAlert className="h-4 w-4" />
-                      Sign-in Status (Phase 2)
+                      <Compass className="h-4 w-4" />
+                      Student Onboarding
                     </Button>
+                    {user && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="w-full justify-start text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        onClick={() => void handleSignOut()}
+                      >
+                        <LogOut className="h-4 w-4" />
+                        Sign out
+                      </Button>
+                    )}
                   </div>
                   <Separator className="my-3" />
                   <div className="sm:hidden">
@@ -524,8 +565,20 @@ export function AppShell() {
         {/* Page Content with smooth transition keyed on pathname */}
         <main
           key={location.pathname}
-          className="studysync-page-enter mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8"
+          className="studysync-page-enter mx-auto w-full max-w-[1440px] flex-1 space-y-5 px-4 py-6 sm:px-6 lg:px-8"
         >
+          {profileStatus === "missing_schema" && user && (
+            <Alert variant="warning">
+              <Database />
+              <div className="text-xs sm:text-sm">
+                <p className="font-semibold">Database schema pending Phase 2 migration</p>
+                <p className="mt-0.5 text-muted-foreground">
+                  {profileError ??
+                    "Reconnect Supabase MCP to project clmthflfsgtvvktsiafp to create the profiles table and enable persistent onboarding/settings."}
+                </p>
+              </div>
+            </Alert>
+          )}
           <Outlet />
         </main>
       </div>

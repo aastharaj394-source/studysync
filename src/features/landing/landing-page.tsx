@@ -127,10 +127,10 @@ export function LandingPage() {
           <div className="flex items-center gap-2.5 sm:gap-3">
             <ThemeToggle className="hidden sm:inline-flex" />
             <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
-              <Link to="/dashboard">Preview App</Link>
+              <Link to="/login">Sign In</Link>
             </Button>
             <Button size="sm" asChild>
-              <Link to="/dashboard">
+              <Link to="/signup">
                 Get Started
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -151,7 +151,7 @@ export function LandingPage() {
                   <Sparkles className="h-3 w-3" />
                   StudySync · Student Life Organiser
                 </Badge>
-                <Badge variant="teal">UI Preview · Phase 1</Badge>
+                <Badge variant="teal">Phase 2 · Auth &amp; Setup</Badge>
               </div>
 
               <div className="space-y-4">
@@ -166,7 +166,7 @@ export function LandingPage() {
 
               <div className="flex flex-wrap items-center gap-3">
                 <Button size="lg" asChild>
-                  <Link to="/dashboard">
+                  <Link to="/signup">
                     Get Started
                     <ArrowRight className="h-4 w-4" />
                   </Link>
@@ -617,13 +617,13 @@ export function LandingPage() {
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <Button size="lg" asChild>
-                <Link to="/dashboard">
-                  Open Dashboard Preview
+                <Link to="/signup">
+                  Create Free Account
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button variant="outline" size="lg" asChild>
-                <Link to="/settings">Customize Theme</Link>
+                <Link to="/login">Sign In</Link>
               </Button>
             </div>
           </div>
@@ -641,7 +641,8 @@ export function LandingPage() {
                 placements, and long-term goals.
               </p>
               <p className="text-xs text-muted-foreground">
-                Status: Phase 1 App Shell &amp; Design System preview (no live auth/database yet).
+                Status: Phase 2 local Auth UI, onboarding, settings &amp; route guards ready;
+                database migrations await Supabase MCP reconnection.
               </p>
             </div>
 

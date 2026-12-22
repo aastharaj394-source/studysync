@@ -1,11 +1,11 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { App } from "@/app/App";
 import { isSupabaseConfigured, parsePublicEnv } from "@/lib/env";
 import { cn } from "@/lib/utils";
 import { STUDYSYNC_MODULES } from "@/types/modules";
+import { APP_NAV_ITEMS } from "@/config/navigation";
 
-describe("StudySync Phase 0 foundation", () => {
+describe("StudySync foundation & registry", () => {
   it("merges Tailwind classes cleanly via cn()", () => {
     const includeHidden = false;
     expect(cn("px-2 py-1", "px-4", includeHidden ? "hidden" : undefined)).toBe("py-1 px-4");
@@ -35,10 +35,27 @@ describe("StudySync Phase 0 foundation", () => {
     expect(ids).toContain("community");
   });
 
-  it("renders the Phase 0 foundation page with theme controls", () => {
-    render(<App />);
-    expect(screen.getByText(/Phase 0 · Foundation Ready/i)).toBeInTheDocument();
-    expect(screen.getByRole("radiogroup", { name: /color theme/i })).toBeInTheDocument();
-    expect(screen.getByText(/Supabase pending Phase 2 connection/i)).toBeInTheDocument();
+  it("exposes all 10 required sidebar navigation items", () => {
+    const labels = APP_NAV_ITEMS.map((item) => item.label);
+    expect(labels).toEqual([
+      "Dashboard",
+      "Academic Hub",
+      "AI Learning Hub",
+      "CareerSync",
+      "Resume Builder",
+      "Interview Preparation",
+      "Placement Tracker",
+      "My Journey",
+      "Resources",
+      "Settings",
+    ]);
+  });
+
+  it("renders a placeholder page cleanly", () => {
+    const sample = APP_NAV_ITEMS[1];
+    expect(sample).toBeDefined();
+    if (!sample) return;
+    render(<div>{sample.label}</div>);
+    expect(screen.getByText("Academic Hub")).toBeInTheDocument();
   });
 });

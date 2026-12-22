@@ -21,7 +21,7 @@
   --brand-teal-soft: #e6fbf8;
 
   /* Light Mode Semantic Surfaces */
-  --background: #f6f8fc;
+  --background: #f8fafc;
   --foreground: #0b132b;
   --card: #ffffff;
   --card-foreground: #0b132b;
@@ -206,5 +206,75 @@
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
+  }
+
+  .studysync-card-hover {
+    transition:
+      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 180ms ease;
+  }
+
+  .studysync-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px -14px rgba(11, 19, 43, 0.16);
+  }
+
+  .dark .studysync-card-hover:hover {
+    box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.45);
+  }
+
+  .studysync-page-enter {
+    animation: studysync-fade-up 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .studysync-quote-fade {
+    animation: studysync-fade 420ms ease both;
+  }
+
+  .studysync-grid-pattern {
+    background-image:
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--border) 55%, transparent) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--border) 55%, transparent) 1px,
+        transparent 1px
+      );
+    background-size: 40px 40px;
+  }
+}
+
+@keyframes studysync-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes studysync-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studysync-page-enter,
+  .studysync-quote-fade {
+    animation: none;
+  }
+
+  .studysync-card-hover:hover {
+    transform: none;
   }
 }

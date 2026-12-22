@@ -118,8 +118,8 @@ export const STUDYSYNC_MODULES: readonly StudySyncModuleMeta[] = [
   },
   {
     id: "vault",
-    title: "Document Vault",
-    route: "/vault",
+    title: "Resources & Document Vault",
+    route: "/resources",
     description: "Private Supabase Storage vault for resumes, syllabi, notes, and certificates.",
     stage: "mvp",
     accent: "navy",
@@ -128,7 +128,7 @@ export const STUDYSYNC_MODULES: readonly StudySyncModuleMeta[] = [
   {
     id: "resume-builder",
     title: "Resume Builder",
-    route: "/career/resume",
+    route: "/resume",
     description: "Editable templates, ATS analysis, JD matching, and clean PDF export.",
     stage: "post-mvp",
     accent: "lavender",
@@ -137,7 +137,7 @@ export const STUDYSYNC_MODULES: readonly StudySyncModuleMeta[] = [
   {
     id: "interview-prep",
     title: "Interview Preparation",
-    route: "/career/interviews",
+    route: "/interviews",
     description: "Structured technical, HR, coding, and aptitude practice hub.",
     stage: "post-mvp",
     accent: "teal",

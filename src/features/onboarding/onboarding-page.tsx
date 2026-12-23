@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   ArrowLeft,
@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/features/auth/use-auth";
+import { clearOnboardingSkipped, markOnboardingSkipped } from "@/features/onboarding/skip-state";
 import { saveStudentProfile } from "@/features/onboarding/profile-service";
 import {
   ACADEMIC_YEARS,
@@ -156,6 +157,7 @@ export function OnboardingPage() {
     setSubmitError(null);
     try {
       const saved = await saveStudentProfile(user.id, form, { onboardingCompleted: true });
+      clearOnboardingSkipped(user.id);
       setProfile(saved);
       toast.success("Profile saved! Welcome to StudySync.");
       navigate("/dashboard", { replace: true });
@@ -168,6 +170,13 @@ export function OnboardingPage() {
     }
   }
 
+  function handleSkip() {
+    if (user?.id) {
+      markOnboardingSkipped(user.id);
+    }
+    navigate("/dashboard");
+  }
+
   const activeStep = STEPS[step - 1] ?? STEPS[0];
   const progressPct = Math.round((step / STEPS.length) * 100);
   const ActiveIcon = activeStep.icon;
@@ -178,8 +187,8 @@ export function OnboardingPage() {
         <BrandMark subtitle="Workspace Setup" />
         <div className="flex items-center gap-2.5">
           <ThemeToggle />
-          <Button variant="ghost" size="sm" asChild>
-            <Link to="/dashboard">Skip for now</Link>
+          <Button type="button" variant="ghost" size="sm" onClick={handleSkip}>
+            Skip for now
           </Button>
         </div>
       </header>
@@ -225,7 +234,7 @@ export function OnboardingPage() {
                       isCurrent
                         ? "bg-primary text-primary-foreground"
                         : isDone
-                          ? "bg-teal text-teal-foreground"
+                          ? "border border-teal/25 bg-teal-soft text-teal-foreground"
                           : "bg-muted text-muted-foreground",
                     )}
                   >
@@ -248,7 +257,7 @@ export function OnboardingPage() {
               <p className="font-semibold">Database migration pending (profiles table)</p>
               <p className="text-xs text-muted-foreground">
                 {profileError ??
-                  "Reconnect Supabase MCP to project clmthflfsgtvvktsiafp to create the profiles table before saving onboarding data."}
+                  "Apply the Phase 2 Supabase profiles migration to enable persistent onboarding data."}
               </p>
             </div>
           </Alert>
@@ -285,9 +294,16 @@ export function OnboardingPage() {
                     onChange={(event) => updateField("fullName", event.target.value)}
                     placeholder="Aarav Sharma"
                     aria-invalid={Boolean(fieldErrors.fullName)}
+                    aria-describedby={fieldErrors.fullName ? "onb-full-name-error" : undefined}
                   />
                   {fieldErrors.fullName && (
-                    <p className="text-xs font-medium text-destructive">{fieldErrors.fullName}</p>
+                    <p
+                      id="onb-full-name-error"
+                      role="alert"
+                      className="text-xs font-medium text-destructive"
+                    >
+                      {fieldErrors.fullName}
+                    </p>
                   )}
                 </div>
 
@@ -299,9 +315,14 @@ export function OnboardingPage() {
                     onChange={(event) => updateField("institution", event.target.value)}
                     placeholder="National Institute of Technology"
                     aria-invalid={Boolean(fieldErrors.institution)}
+                    aria-describedby={fieldErrors.institution ? "onb-institution-error" : undefined}
                   />
                   {fieldErrors.institution && (
-                    <p className="text-xs font-medium text-destructive">
+                    <p
+                      id="onb-institution-error"
+                      role="alert"
+                      className="text-xs font-medium text-destructive"
+                    >
                       {fieldErrors.institution}
                     </p>
                   )}
@@ -315,9 +336,14 @@ export function OnboardingPage() {
                     onChange={(event) => updateField("degreeProgram", event.target.value)}
                     placeholder="B.Tech / B.Sc / MBA"
                     aria-invalid={Boolean(fieldErrors.degreeProgram)}
+                    aria-describedby={fieldErrors.degreeProgram ? "onb-degree-error" : undefined}
                   />
                   {fieldErrors.degreeProgram && (
-                    <p className="text-xs font-medium text-destructive">
+                    <p
+                      id="onb-degree-error"
+                      role="alert"
+                      className="text-xs font-medium text-destructive"
+                    >
                       {fieldErrors.degreeProgram}
                     </p>
                   )}
@@ -331,9 +357,16 @@ export function OnboardingPage() {
                     onChange={(event) => updateField("major", event.target.value)}
                     placeholder="Computer Science"
                     aria-invalid={Boolean(fieldErrors.major)}
+                    aria-describedby={fieldErrors.major ? "onb-major-error" : undefined}
                   />
                   {fieldErrors.major && (
-                    <p className="text-xs font-medium text-destructive">{fieldErrors.major}</p>
+                    <p
+                      id="onb-major-error"
+                      role="alert"
+                      className="text-xs font-medium text-destructive"
+                    >
+                      {fieldErrors.major}
+                    </p>
                   )}
                 </div>
               </div>
@@ -379,9 +412,16 @@ export function OnboardingPage() {
                         updateField("currentSemester", Number(event.target.value))
                       }
                       aria-invalid={Boolean(fieldErrors.currentSemester)}
+                      aria-describedby={
+                        fieldErrors.currentSemester ? "onb-semester-error" : undefined
+                      }
                     />
                     {fieldErrors.currentSemester && (
-                      <p className="text-xs font-medium text-destructive">
+                      <p
+                        id="onb-semester-error"
+                        role="alert"
+                        className="text-xs font-medium text-destructive"
+                      >
                         {fieldErrors.currentSemester}
                       </p>
                     )}
@@ -397,9 +437,16 @@ export function OnboardingPage() {
                         updateField("graduationYear", Number(event.target.value))
                       }
                       aria-invalid={Boolean(fieldErrors.graduationYear)}
+                      aria-describedby={
+                        fieldErrors.graduationYear ? "onb-grad-year-error" : undefined
+                      }
                     />
                     {fieldErrors.graduationYear && (
-                      <p className="text-xs font-medium text-destructive">
+                      <p
+                        id="onb-grad-year-error"
+                        role="alert"
+                        className="text-xs font-medium text-destructive"
+                      >
                         {fieldErrors.graduationYear}
                       </p>
                     )}
@@ -420,7 +467,7 @@ export function OnboardingPage() {
                           className={cn(
                             "rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             active
-                              ? "border-teal bg-teal text-teal-foreground"
+                              ? "border-teal/40 bg-teal-soft text-teal-foreground ring-1 ring-teal/25"
                               : "border-border bg-background hover:bg-muted text-foreground",
                           )}
                         >
@@ -443,9 +490,16 @@ export function OnboardingPage() {
                     onChange={(event) => updateField("targetRole", event.target.value)}
                     placeholder="Software Engineer, Data Analyst, Product Designer..."
                     aria-invalid={Boolean(fieldErrors.targetRole)}
+                    aria-describedby={fieldErrors.targetRole ? "onb-target-role-error" : undefined}
                   />
                   {fieldErrors.targetRole && (
-                    <p className="text-xs font-medium text-destructive">{fieldErrors.targetRole}</p>
+                    <p
+                      id="onb-target-role-error"
+                      role="alert"
+                      className="text-xs font-medium text-destructive"
+                    >
+                      {fieldErrors.targetRole}
+                    </p>
                   )}
                 </div>
 
@@ -463,7 +517,7 @@ export function OnboardingPage() {
                           className={cn(
                             "rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             active
-                              ? "border-lavender bg-lavender text-lavender-foreground"
+                              ? "border-lavender/40 bg-lavender-soft text-lavender-foreground ring-1 ring-lavender/25"
                               : "border-border bg-background hover:bg-muted text-foreground",
                           )}
                         >
@@ -473,7 +527,13 @@ export function OnboardingPage() {
                     })}
                   </div>
                   {fieldErrors.focusAreas && (
-                    <p className="text-xs font-medium text-destructive">{fieldErrors.focusAreas}</p>
+                    <p
+                      id="onb-focus-areas-error"
+                      role="alert"
+                      className="text-xs font-medium text-destructive"
+                    >
+                      {fieldErrors.focusAreas}
+                    </p>
                   )}
                 </div>
 
@@ -489,9 +549,16 @@ export function OnboardingPage() {
                       updateField("weeklyStudyGoalHours", Number(event.target.value))
                     }
                     aria-invalid={Boolean(fieldErrors.weeklyStudyGoalHours)}
+                    aria-describedby={
+                      fieldErrors.weeklyStudyGoalHours ? "onb-study-hours-error" : undefined
+                    }
                   />
                   {fieldErrors.weeklyStudyGoalHours && (
-                    <p className="text-xs font-medium text-destructive">
+                    <p
+                      id="onb-study-hours-error"
+                      role="alert"
+                      className="text-xs font-medium text-destructive"
+                    >
                       {fieldErrors.weeklyStudyGoalHours}
                     </p>
                   )}

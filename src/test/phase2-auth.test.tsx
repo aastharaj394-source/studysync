@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { RequireAuth, RequireGuest, RequireOnboardingComplete } from "@/app/guards/auth-guards";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { AuthContext, type AuthContextValue } from "@/features/auth/auth-context";
+import { AuthCallbackPage } from "@/features/auth/pages/auth-callback-page";
 import { ForgotPasswordPage } from "@/features/auth/pages/forgot-password-page";
 import { LoginPage } from "@/features/auth/pages/login-page";
 import { ResetPasswordPage } from "@/features/auth/pages/reset-password-page";
@@ -52,7 +53,10 @@ function makeMockUser(overrides: Partial<User> = {}): User {
   } as User;
 }
 
-function renderWithAuth(initialEntries: string[], authOverrides: Partial<AuthContextValue> = {}) {
+function renderWithAuth(
+  initialEntries: Array<string | { pathname: string; state?: Record<string, unknown> }>,
+  authOverrides: Partial<AuthContextValue> = {},
+) {
   const router = createMemoryRouter(
     [
       {
@@ -65,6 +69,7 @@ function renderWithAuth(initialEntries: string[], authOverrides: Partial<AuthCon
       { path: "/forgot-password", element: <ForgotPasswordPage /> },
       { path: "/reset-password", element: <ResetPasswordPage /> },
       { path: "/verify-email", element: <VerifyEmailPage /> },
+      { path: "/auth/callback", element: <AuthCallbackPage /> },
       {
         element: <RequireAuth />,
         children: [
@@ -249,5 +254,99 @@ describe("Phase 2 Auth UI, Onboarding & Settings", () => {
     expect(screen.getByRole("button", { name: /Update password/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Sign out/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Save profile/i })).toBeInTheDocument();
+  });
+
+  it("allows skipping onboarding for the session without redirecting in a loop", () => {
+    window.sessionStorage.clear();
+    renderWithAuth(["/onboarding"], {
+      user: makeMockUser(),
+      emailVerified: true,
+      profileStatus: "ready",
+      profile: null,
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: /Skip for now/i }));
+    expect(screen.getByText("Dashboard Protected Content")).toBeInTheDocument();
+    window.sessionStorage.clear();
+  });
+
+  it("ignores arbitrary error_description text on /auth/callback", () => {
+    renderWithAuth(["/auth/callback?error=otp_expired&error_description=Fake+phishing+text"]);
+    expect(screen.getByText(/This email link has expired/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Fake phishing text/i)).not.toBeInTheDocument();
+  });
+
+  it("shows neutral prompt on direct /verify-email visit without signup state", () => {
+    renderWithAuth(["/verify-email"]);
+    expect(screen.getByText(/Need a verification link\?/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Confirmation link sent/i)).not.toBeInTheDocument();
+  });
+
+  it("shows confirmation-sent prompt on /verify-email when signup email state exists", () => {
+    renderWithAuth([{ pathname: "/verify-email", state: { email: "aarav@university.edu" } }]);
+    expect(screen.getByText(/Confirmation link sent/i)).toBeInTheDocument();
+    expect(screen.getByDisplayValue("aarav@university.edu")).toBeInTheDocument();
+  });
+
+  it("syncs Settings profile form when profile loads asynchronously", () => {
+    const authValue = makeAuthValue({
+      user: makeMockUser(),
+      emailVerified: true,
+      profileStatus: "loading",
+      profile: null,
+    });
+
+    const router = createMemoryRouter(
+      [
+        {
+          element: <RequireAuth />,
+          children: [{ path: "/settings", element: <SettingsPage /> }],
+        },
+      ],
+      { initialEntries: ["/settings"] },
+    );
+
+    const { rerender } = render(
+      <ThemeProvider>
+        <AuthContext.Provider value={authValue}>
+          <RouterProvider router={router} />
+        </AuthContext.Provider>
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByLabelText(/Loading profile/i)).toBeInTheDocument();
+
+    rerender(
+      <ThemeProvider>
+        <AuthContext.Provider
+          value={makeAuthValue({
+            user: makeMockUser(),
+            emailVerified: true,
+            profileStatus: "ready",
+            profile: {
+              id: "user-123",
+              full_name: "Aarav Sharma",
+              institution: "IIT Bombay",
+              degree_program: "B.Tech",
+              major: "CSE",
+              academic_year: "year_3",
+              current_semester: 5,
+              graduation_year: 2028,
+              grading_scale: "cgpa_10",
+              target_role: "Software Engineer",
+              focus_areas: ["academics", "internships"],
+              weekly_study_goal_hours: 20,
+              onboarding_completed: true,
+              updated_at: "2026-12-22T10:00:00.000Z",
+            },
+          })}
+        >
+          <RouterProvider router={router} />
+        </AuthContext.Provider>
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByDisplayValue("IIT Bombay")).toBeInTheDocument();
+    expect(screen.getByDisplayValue("CSE")).toBeInTheDocument();
   });
 });

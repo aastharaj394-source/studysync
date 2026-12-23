@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BrandMark } from "@/components/shared/brand-mark";
+import { hasSkippedOnboarding } from "@/features/onboarding/skip-state";
 import { useAuth } from "@/features/auth/use-auth";
 import { sanitizeInternalRedirect } from "@/features/auth/validation";
 
@@ -80,13 +81,19 @@ export function RequireGuest() {
  * NOT trapped in a redirect loop — AppShell surfaces an honest status notice instead.
  */
 export function RequireOnboardingComplete() {
-  const { profileStatus, profile } = useAuth();
+  const { user, profileStatus, profile } = useAuth();
 
   if (profileStatus === "loading" || profileStatus === "idle") {
     return <AuthLoadingScreen label="Loading your workspace..." />;
   }
 
-  if (profileStatus === "ready" && (!profile || !profile.onboarding_completed)) {
+  const skippedThisSession = user?.id ? hasSkippedOnboarding(user.id) : false;
+
+  if (
+    profileStatus === "ready" &&
+    (!profile || !profile.onboarding_completed) &&
+    !skippedThisSession
+  ) {
     return <Navigate to="/onboarding" replace />;
   }
 

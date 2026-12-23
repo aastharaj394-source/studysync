@@ -783,6 +783,42 @@ export const MOTIVATIONAL_QUOTES: readonly MotivationalQuote[] = [
     sourceType: "original",
     category: "consistency",
   },
+  // --- Featured Retro Editorial & Scrapbook Quotes ---
+  {
+    id: "o-073",
+    text: "The Universe is always working in my favor.",
+    author: null,
+    sourceType: "original",
+    category: "resilience",
+  },
+  {
+    id: "o-074",
+    text: "What if it all works out?",
+    author: null,
+    sourceType: "original",
+    category: "resilience",
+  },
+  {
+    id: "o-075",
+    text: "Be who you want to be.",
+    author: null,
+    sourceType: "original",
+    category: "career",
+  },
+  {
+    id: "o-076",
+    text: "11:11",
+    author: null,
+    sourceType: "original",
+    category: "focus",
+  },
+  {
+    id: "o-077",
+    text: "All izz well.",
+    author: null,
+    sourceType: "original",
+    category: "resilience",
+  },
 ];
 
 /**

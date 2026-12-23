@@ -6,7 +6,7 @@ export const Label = forwardRef<HTMLLabelElement, LabelHTMLAttributes<HTMLLabelE
     <label
       ref={ref}
       className={cn(
-        "text-sm font-medium leading-none text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+        "text-xs font-semibold leading-none tracking-wide text-foreground peer-disabled:cursor-not-allowed peer-disabled:opacity-60",
         className,
       )}
       {...props}

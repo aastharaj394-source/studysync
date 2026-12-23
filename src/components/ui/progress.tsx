@@ -10,9 +10,9 @@ interface ProgressProps {
 }
 
 const INDICATOR_STYLES = {
-  royal: "bg-primary",
-  lavender: "bg-lavender",
-  teal: "bg-teal",
+  royal: "bg-[#25216B] dark:bg-[#FFCC32]",
+  lavender: "bg-[#E72B78] dark:bg-[#FF6BA8]",
+  teal: "bg-[#28654A] dark:bg-[#6ED9A5]",
 } as const;
 
 export function Progress({
@@ -33,7 +33,10 @@ export function Progress({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-label={label}
-      className={cn("h-2 w-full overflow-hidden rounded-full bg-muted", className)}
+      className={cn(
+        "h-2.5 w-full overflow-hidden rounded-full border border-border/70 bg-muted",
+        className,
+      )}
     >
       <div
         className={cn(

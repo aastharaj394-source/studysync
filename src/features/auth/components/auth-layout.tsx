@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, AlertTriangle, CheckCircle2, ShieldCheck } from "lucide-react";
-import heroStudentImage from "@/assets/hero-student.jpg";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { MotivationalQuoteCard } from "@/components/shared/motivational-quote-card";
+import { FloralCorner, LotusBlossom } from "@/components/shared/retro-motifs";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/use-auth";
@@ -20,75 +20,73 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
   const { configured } = useAuth();
 
   return (
-    <div className="grid min-h-screen bg-background text-foreground lg:grid-cols-12">
-      {/* Left Brand / Editorial Panel */}
-      <aside className="relative hidden overflow-hidden bg-brand-navy text-white lg:col-span-5 lg:flex lg:flex-col lg:justify-between xl:col-span-6">
-        <img
-          src={heroStudentImage}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-28"
-        />
+    <div className="grid min-h-screen grid-cols-1 bg-background text-foreground retro-paper-grain lg:grid-cols-12">
+      {/* Left Expressive Maroon Velvet Poster Panel */}
+      <aside className="relative hidden overflow-hidden text-[#FFF9EA] retro-maroon-poster lg:col-span-5 lg:flex lg:flex-col lg:justify-between xl:col-span-6">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-br from-brand-navy/95 via-brand-navy/85 to-[#1E3A8A]/80"
+          className="pointer-events-none absolute inset-0 print-motif-bg opacity-45"
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(40rem_22rem_at_20%_10%,rgba(124,108,246,0.28),transparent_65%),radial-gradient(35rem_20rem_at_85%_90%,rgba(20,184,166,0.22),transparent_65%)]"
+        <FloralCorner
+          className="absolute -right-2 -top-2 h-32 w-32 rotate-90 opacity-65"
+          petalColor="#FFCC32"
+          leafColor="#6ED9A5"
+          centerColor="#E72B78"
+        />
+        <LotusBlossom
+          className="absolute bottom-28 right-8 h-16 w-28 opacity-40"
+          petalColor="#F4B8C4"
+          accentColor="#FFCC32"
+          leafColor="#6ED9A5"
         />
 
         <div className="relative z-10 p-10 xl:p-12">
           <Link
             to="/"
-            className="inline-flex rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+            className="inline-flex rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFCC32]"
           >
-            <BrandMark
-              subtitle="Your Student Life Organiser"
-              className="text-white [&_span]:text-white [&_p]:text-slate-300"
-            />
+            <BrandMark subtitle="Your Student Life Organiser" inverted />
           </Link>
         </div>
 
         <div className="relative z-10 space-y-6 px-10 xl:px-12">
           <div className="space-y-3">
-            <h2 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-white xl:text-4xl">
-              Your Academic Life, Finally in Sync.
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFCC32]">
+              11:11 · Be who you want to be
+            </p>
+            <h2 className="font-editorial text-3xl font-extrabold leading-tight tracking-tight text-[#FFF2CC] xl:text-4xl">
+              Your Academic Life, <span className="italic text-[#FFCC32]">Finally in Sync.</span>
             </h2>
-            <p className="max-w-md text-sm leading-relaxed text-slate-200 xl:text-base">
+            <p className="max-w-md text-sm leading-relaxed text-[#FFE8EF] xl:text-base">
               Plan smarter. Learn better. Build your skills. Prepare for your dream career.
             </p>
           </div>
 
-          <ul className="space-y-2.5 text-sm text-slate-200">
+          <ul className="space-y-2.5 text-sm text-[#FFF2CC]">
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#5EEAD4]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#6ED9A5]" />
               <span>Unified courses, deadlines, tasks, and GPA tracking</span>
             </li>
             <li className="flex items-center gap-2.5">
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#93C5FD]" />
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#FFCC32]" />
               <span>Secure email/password auth with PKCE and email verification</span>
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#C4B5FD]" />
-              <span>Career roadmaps, placements, and private document vault</span>
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FF8BB8]" />
+              <span>Career roadmaps, placements, and private study notes</span>
             </li>
           </ul>
         </div>
 
         <div className="relative z-10 p-10 xl:p-12">
-          <div className="rounded-2xl border border-white/12 bg-white/8 backdrop-blur-md">
-            <MotivationalQuoteCard
-              variant="compact"
-              className="border-0 bg-transparent text-white shadow-none [&_blockquote]:text-white [&_p]:text-slate-200 [&_button]:text-slate-200 [&_button:hover]:bg-white/10"
-            />
-          </div>
+          <MotivationalQuoteCard variant="compact" inverted />
         </div>
       </aside>
 
       {/* Right Auth Form Column */}
       <div className="flex min-h-screen flex-col lg:col-span-7 xl:col-span-6">
-        <header className="flex h-16 shrink-0 items-center justify-between border-b border-border/70 px-4 sm:px-8">
+        <div className="print-band lg:hidden" aria-hidden="true" />
+        <header className="flex h-16 shrink-0 items-center justify-between border-b border-border/80 px-4 sm:px-8">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="sm" asChild>
               <Link to="/">
@@ -100,13 +98,13 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
               <BrandMark showWordmark={false} />
             </div>
           </div>
-          <ThemeToggle />
+          <ThemeToggle variant="compact" />
         </header>
 
         <main className="flex flex-1 flex-col items-center justify-center px-4 py-10 sm:px-8">
           <div className="w-full max-w-md space-y-6">
             <div className="space-y-1.5 text-center sm:text-left">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+              <h1 className="font-editorial text-3xl font-extrabold tracking-tight text-foreground">
                 {title}
               </h1>
               <p className="text-sm text-muted-foreground">{subtitle}</p>
@@ -126,7 +124,7 @@ export function AuthLayout({ title, subtitle, children, footer }: AuthLayoutProp
               </Alert>
             )}
 
-            <div className="rounded-2xl border border-border bg-card p-6 shadow-sm sm:p-7">
+            <div className="rounded-2xl border-2 border-border-strong bg-card p-6 studysync-card-surface sm:p-7">
               {children}
             </div>
 

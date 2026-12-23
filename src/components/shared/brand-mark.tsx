@@ -4,59 +4,66 @@ interface BrandMarkProps {
   className?: string;
   showWordmark?: boolean;
   subtitle?: string;
+  inverted?: boolean;
 }
 
-export function BrandMark({ className, showWordmark = true, subtitle }: BrandMarkProps) {
+export function BrandMark({
+  className,
+  showWordmark = true,
+  subtitle,
+  inverted = false,
+}: BrandMarkProps) {
   return (
-    <div className={cn("inline-flex items-center gap-3", className)}>
+    <div className={cn("inline-flex items-center gap-2.5", className)}>
       <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 64 64"
         fill="none"
         aria-hidden="true"
-        className="h-9 w-9 shrink-0 rounded-xl shadow-sm"
+        className="h-9 w-9 shrink-0 rounded-xl border border-[#25216B]/20 shadow-[2px_2px_0_#701C39]"
       >
-        <defs>
-          <linearGradient
-            id="brand-bg"
-            x1="0"
-            y1="0"
-            x2="64"
-            y2="64"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stopColor="#0B132B" />
-            <stop offset="100%" stopColor="#1E3A8A" />
-          </linearGradient>
-          <linearGradient
-            id="brand-stroke"
-            x1="14"
-            y1="16"
-            x2="50"
-            y2="48"
-            gradientUnits="userSpaceOnUse"
-          >
-            <stop offset="0%" stopColor="#3B82F6" />
-            <stop offset="55%" stopColor="#7C6CF6" />
-            <stop offset="100%" stopColor="#14B8A6" />
-          </linearGradient>
-        </defs>
-        <rect width="64" height="64" rx="16" fill="url(#brand-bg)" />
+        <rect width="64" height="64" rx="14" fill="#701C39" />
+        <rect
+          x="6"
+          y="6"
+          width="52"
+          height="52"
+          rx="10"
+          stroke="#FFCC32"
+          strokeWidth="2.5"
+          strokeDasharray="4 4"
+        />
         <path
-          d="M42.5 21.5C42.5 17.91 38.02 15 32 15C25.98 15 21.5 17.91 21.5 21.5C21.5 29 42.5 26 42.5 39.5C42.5 44.19 37.8 48 32 48C26.2 48 21.5 44.5 21.5 40.5"
-          stroke="url(#brand-stroke)"
-          strokeWidth="6"
+          d="M41 21.5C41 18.2 37.2 15.5 32 15.5C26.8 15.5 23 18.2 23 21.5C23 28.5 41 26 41 39C41 43.2 37 47 32 47C26.8 47 23 43.8 23 40"
+          stroke="#FFF2CC"
+          strokeWidth="5.5"
           strokeLinecap="round"
         />
-        <circle cx="46" cy="18" r="4" fill="#14B8A6" />
+        <circle cx="46" cy="18" r="4" fill="#E72B78" />
+        <circle cx="18" cy="46" r="3" fill="#FFCC32" />
       </svg>
       {showWordmark && (
         <div className="flex flex-col leading-none">
-          <span className="font-display text-lg font-bold tracking-tight text-foreground">
-            Study<span className="text-primary">Sync</span>
+          <span
+            className={cn(
+              "font-editorial text-[19px] font-extrabold tracking-[-0.03em]",
+              inverted ? "text-[#FFF2CC]" : "text-[#25216B] dark:text-[#FFF2CC]",
+            )}
+          >
+            Study
+            <span className={inverted ? "text-[#FFCC32]" : "text-[#701C39] dark:text-[#FFCC32]"}>
+              Sync
+            </span>
           </span>
           {subtitle && (
-            <span className="mt-1 text-[11px] font-medium text-muted-foreground">{subtitle}</span>
+            <span
+              className={cn(
+                "mt-0.5 text-[11px] font-medium",
+                inverted ? "text-[#FFE3EC]" : "text-muted-foreground",
+              )}
+            >
+              {subtitle}
+            </span>
           )}
         </div>
       )}

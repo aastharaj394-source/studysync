@@ -14,6 +14,41 @@ export default defineConfig({
     port: 5173,
     strictPort: false,
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules")) {
+            if (
+              id.includes("/react/") ||
+              id.includes("/react-dom/") ||
+              id.includes("/react-router") ||
+              id.includes("/scheduler/")
+            ) {
+              return "vendor-react";
+            }
+            if (id.includes("/@supabase/")) {
+              return "vendor-supabase";
+            }
+            if (
+              id.includes("/zod/") ||
+              id.includes("/react-hook-form/") ||
+              id.includes("/@hookform/")
+            ) {
+              return "vendor-forms";
+            }
+            if (id.includes("/lucide-react/")) {
+              return "vendor-icons";
+            }
+            if (id.includes("/recharts/") || id.includes("/d3-")) {
+              return "vendor-charts";
+            }
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   test: {
     environment: "jsdom",
     globals: false,

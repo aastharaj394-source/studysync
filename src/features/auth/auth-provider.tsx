@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { AuthContext, type AuthContextValue } from "@/features/auth/auth-context";
 import { signOutCurrentUser } from "@/features/auth/auth-service";
@@ -17,6 +17,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfileState] = useState<StudentProfile | null>(null);
   const [profileStatus, setProfileStatus] = useState<ProfileStatus>("idle");
   const [profileError, setProfileError] = useState<string | null>(null);
+  const lastUserIdRef = useRef<string | null>(null);
 
   const loadProfileForUser = useCallback(async (userId: string) => {
     setProfileStatus("loading");
@@ -39,14 +40,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .getSession()
       .then(({ data }) => {
         if (!active) return;
+        const nextUser = data.session?.user ?? null;
+        const nextUserId = nextUser?.id ?? null;
         setSession(data.session);
-        setUser(data.session?.user ?? null);
+        setUser(nextUser);
+        if (lastUserIdRef.current !== nextUserId) {
+          lastUserIdRef.current = nextUserId;
+          setProfileState(null);
+          setProfileError(null);
+          setProfileStatus(nextUserId ? "loading" : "idle");
+        }
         setLoading(false);
       })
       .catch(() => {
         if (!active) return;
+        lastUserIdRef.current = null;
         setSession(null);
         setUser(null);
+        setProfileState(null);
+        setProfileStatus("idle");
+        setProfileError(null);
         setLoading(false);
       });
 
@@ -54,13 +67,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
+      const nextUser = nextSession?.user ?? null;
+      const nextUserId = nextUser?.id ?? null;
       setSession(nextSession);
-      setUser(nextSession?.user ?? null);
+      setUser(nextUser);
+      if (lastUserIdRef.current !== nextUserId) {
+        lastUserIdRef.current = nextUserId;
+        setProfileState(null);
+        setProfileError(null);
+        setProfileStatus(nextUserId ? "loading" : "idle");
+      }
       setLoading(false);
 
       if (event === "PASSWORD_RECOVERY") {
         setIsRecoverySession(true);
       } else if (event === "SIGNED_OUT") {
+        lastUserIdRef.current = null;
         setIsRecoverySession(false);
         setProfileState(null);
         setProfileStatus("idle");
@@ -114,6 +136,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await signOutCurrentUser();
+    lastUserIdRef.current = null;
     setSession(null);
     setUser(null);
     setIsRecoverySession(false);

@@ -20,6 +20,7 @@ export function VerifyEmailPage() {
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const hasVerificationContext = Boolean(stateEmail || user?.email || sent);
 
   async function handleResend() {
     const trimmed = email.trim();
@@ -73,10 +74,13 @@ export function VerifyEmailPage() {
                 <MailCheck className="h-5 w-5" />
               </span>
               <div className="space-y-1 text-sm">
-                <p className="font-semibold text-foreground">Confirmation link sent</p>
+                <p className="font-semibold text-foreground">
+                  {hasVerificationContext ? "Confirmation link sent" : "Need a verification link?"}
+                </p>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Click the verification link in your inbox (check Spam/Promotions too). Once
-                  confirmed, you&apos;ll be redirected to finish setting up your profile.
+                  {hasVerificationContext
+                    ? "Click the verification link in your inbox (check Spam/Promotions too). Once confirmed, you'll be redirected to finish setting up your profile."
+                    : "Enter the email address you registered with below to send a fresh confirmation link."}
                 </p>
               </div>
             </div>

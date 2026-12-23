@@ -4,106 +4,154 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ============================================================================
- * StudySync Design Tokens — Navy, Royal Blue, Lavender, White & Subtle Teal
+ * StudySync Design System — Indian Print Maximalism / Expressive Editorial
+ * Deep Maroon (#701C39) · Mango Yellow (#FFCC32) · Print Indigo (#25216B)
+ * Rani Pink (#E72B78)   · Warm Paper (#FFF2CC)   · Leaf Green (#28654A)
  * ============================================================================ */
 
 :root {
-  --radius: 0.75rem;
+  --radius: 0.875rem;
 
-  /* Core Brand Anchors */
-  --brand-navy: #0b132b;
-  --brand-navy-elevated: #111e3d;
-  --brand-royal: #2563eb;
-  --brand-royal-hover: #1d4ed8;
-  --brand-lavender: #7c6cf6;
-  --brand-lavender-soft: #eef0ff;
-  --brand-teal: #14b8a6;
-  --brand-teal-soft: #e6fbf8;
+  /* Core Indian Print Maximalism Palette */
+  --print-maroon: #701c39;
+  --print-maroon-deep: #55142b;
+  --print-mango: #ffcc32;
+  --print-mango-soft: #fff2cc;
+  --print-indigo: #25216b;
+  --print-indigo-hover: #1b1852;
+  --print-pink: #e72b78;
+  --print-pink-soft: #fde4ef;
+  --print-pink-ink: #8f1448;
+  --print-leaf: #28654a;
+  --print-leaf-soft: #dfefe6;
+  --print-leaf-ink: #1b4b35;
+  --print-paper: #fff2cc;
+  --print-paper-cream: #fff9ea;
 
-  /* Light Mode Semantic Surfaces */
-  --background: #f8fafc;
-  --foreground: #0b132b;
-  --card: #ffffff;
-  --card-foreground: #0b132b;
-  --popover: #ffffff;
-  --popover-foreground: #0b132b;
+  /* Compatibility aliases keeping existing component classes cohesive */
+  --brand-navy: #25216b;
+  --brand-navy-elevated: #322d84;
+  --brand-indigo: #25216b;
+  --brand-indigo-hover: #1b1852;
+  --brand-lavender-soft: #fde4ef;
+  --brand-lavender-ink: #8f1448;
+  --brand-teal-soft: #dfefe6;
+  --brand-teal-ink: #1b4b35;
+  --brand-teal-mid: #28654a;
 
-  --primary: #2563eb;
-  --primary-foreground: #ffffff;
-  --secondary: #eef0ff;
-  --secondary-foreground: #1e2a5e;
-  --muted: #edf1f7;
-  --muted-foreground: #52607a;
-  --accent: #e6fbf8;
-  --accent-foreground: #0f766e;
-  --lavender: #7c6cf6;
-  --lavender-foreground: #ffffff;
-  --teal: #0d9488;
-  --teal-foreground: #ffffff;
+  /* Light Mode Semantic Surfaces (Warm Paper Editorial) */
+  --background: #fff9ea;
+  --foreground: #25216b;
+  --card: #fffdf6;
+  --card-foreground: #211c52;
+  --popover: #fffdf6;
+  --popover-foreground: #211c52;
 
-  --destructive: #dc2626;
-  --destructive-foreground: #ffffff;
-  --warning: #d97706;
-  --warning-foreground: #ffffff;
-  --success: #0d9488;
-  --success-foreground: #ffffff;
+  --primary: #25216b;
+  --primary-foreground: #fff9ea;
+  --secondary: #fff2cc;
+  --secondary-foreground: #701c39;
+  --muted: #f8efd3;
+  --muted-foreground: #5c4e4a;
+  --accent: #dfefe6;
+  --accent-foreground: #1b4b35;
 
-  --border: #dfe6f2;
-  --input: #d2dceb;
-  --ring: #2563eb;
+  /* Mapped Accent Slots (Pink & Leaf Green for Print Maximalism) */
+  --lavender: #c2185b;
+  --lavender-soft: #fde4ef;
+  --lavender-foreground: #8f1448;
+
+  --teal: #28654a;
+  --teal-soft: #dfefe6;
+  --teal-foreground: #1b4b35;
+
+  --destructive: #a11a2e;
+  --destructive-soft: #fde7ea;
+  --destructive-foreground: #fff9ea;
+  --warning: #8a4b00;
+  --warning-soft: #fff0c2;
+  --warning-foreground: #3a1f00;
+  --success: #28654a;
+  --success-foreground: #fff9ea;
+
+  --border: #e7d6ad;
+  --border-strong: #c9b07a;
+  --input: #d7c396;
+  --ring: #701c39;
+
+  /* Editorial Letterpress Elevation */
+  --shadow-card: 0 2px 0 rgba(37, 33, 107, 0.08), 0 8px 22px -14px rgba(112, 28, 57, 0.14);
+  --shadow-card-hover: 4px 4px 0 rgba(37, 33, 107, 0.16), 0 12px 26px -14px rgba(112, 28, 57, 0.18);
+  --shadow-floating: 6px 6px 0 rgba(37, 33, 107, 0.2), 0 18px 40px -16px rgba(112, 28, 57, 0.25);
 
   /* Chart Palette */
-  --chart-1: #2563eb;
-  --chart-2: #7c6cf6;
-  --chart-3: #14b8a6;
-  --chart-4: #0b132b;
-  --chart-5: #60a5fa;
+  --chart-1: #25216b;
+  --chart-2: #ffcc32;
+  --chart-3: #28654a;
+  --chart-4: #701c39;
+  --chart-5: #e72b78;
 }
 
 .dark {
-  /* Dark Mode Semantic Surfaces (Deep Navy) */
-  --background: #0b132b;
-  --foreground: #f1f5ff;
-  --card: #111e3d;
-  --card-foreground: #f1f5ff;
-  --popover: #132347;
-  --popover-foreground: #f1f5ff;
+  /* Dark Mode Semantic Surfaces (Rich Print-Ink Indigo & Maroon) */
+  --background: #141024;
+  --foreground: #fff5db;
+  --card: #1d1733;
+  --card-foreground: #fff5db;
+  --popover: #241c3f;
+  --popover-foreground: #fff5db;
 
-  --primary: #3b82f6;
-  --primary-foreground: #ffffff;
-  --secondary: #1b2b55;
-  --secondary-foreground: #dbeafe;
-  --muted: #162447;
-  --muted-foreground: #9db0d1;
-  --accent: #10323c;
-  --accent-foreground: #5eead4;
-  --lavender: #8f82ff;
-  --lavender-foreground: #0b132b;
-  --teal: #2dd4bf;
-  --teal-foreground: #0b132b;
+  --primary: #ffcc32;
+  --primary-foreground: #25216b;
+  --secondary: #39192b;
+  --secondary-foreground: #ffd9e7;
+  --muted: #282042;
+  --muted-foreground: #cfc2af;
+  --accent: #18362a;
+  --accent-foreground: #9de2be;
 
-  --destructive: #f87171;
-  --destructive-foreground: #0b132b;
-  --warning: #fbbf24;
-  --warning-foreground: #0b132b;
-  --success: #2dd4bf;
-  --success-foreground: #0b132b;
+  --lavender: #ff6ba8;
+  --lavender-soft: #3a192c;
+  --lavender-foreground: #ffd2e5;
 
-  --border: #1f325e;
-  --input: #253b6e;
-  --ring: #60a5fa;
+  --teal: #6ed9a5;
+  --teal-soft: #173428;
+  --teal-foreground: #a4ebc8;
 
-  /* Chart Palette (Dark) */
-  --chart-1: #60a5fa;
-  --chart-2: #a59bff;
-  --chart-3: #2dd4bf;
-  --chart-4: #93c5fd;
-  --chart-5: #818cf8;
+  --destructive: #ff8b9c;
+  --destructive-soft: #3f1824;
+  --destructive-foreground: #1a0f18;
+  --warning: #ffd454;
+  --warning-soft: #3a2d12;
+  --warning-foreground: #1f1708;
+  --success: #6ed9a5;
+  --success-foreground: #13251d;
+
+  --border: #382c59;
+  --border-strong: #53407f;
+  --input: #433568;
+  --ring: #ffcc32;
+
+  --brand-navy: #331428;
+  --brand-navy-elevated: #451b35;
+  --brand-indigo: #9893ff;
+  --brand-indigo-hover: #ffcc32;
+
+  --shadow-card: 0 2px 0 rgba(0, 0, 0, 0.35), 0 8px 20px -12px rgba(0, 0, 0, 0.45);
+  --shadow-card-hover: 4px 4px 0 rgba(255, 204, 50, 0.22), 0 14px 28px -12px rgba(0, 0, 0, 0.55);
+  --shadow-floating: 6px 6px 0 rgba(231, 43, 120, 0.25), 0 20px 44px -14px rgba(0, 0, 0, 0.65);
+
+  --chart-1: #ffcc32;
+  --chart-2: #e72b78;
+  --chart-3: #6ed9a5;
+  --chart-4: #9893ff;
+  --chart-5: #f5b6d2;
 }
 
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces", Georgia, "Times New Roman", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-background: var(--background);
@@ -121,23 +169,36 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-lavender: var(--lavender);
+  --color-lavender-soft: var(--lavender-soft);
   --color-lavender-foreground: var(--lavender-foreground);
   --color-teal: var(--teal);
+  --color-teal-soft: var(--teal-soft);
   --color-teal-foreground: var(--teal-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
   --color-warning-foreground: var(--warning-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
 
+  --color-print-maroon: var(--print-maroon);
+  --color-print-mango: var(--print-mango);
+  --color-print-indigo: var(--print-indigo);
+  --color-print-pink: var(--print-pink);
+  --color-print-paper: var(--print-paper);
+  --color-print-leaf: var(--print-leaf);
+
   --color-brand-navy: var(--brand-navy);
-  --color-brand-royal: var(--brand-royal);
-  --color-brand-lavender: var(--brand-lavender);
-  --color-brand-teal: var(--brand-teal);
+  --color-brand-navy-elevated: var(--brand-navy-elevated);
+  --color-brand-indigo: var(--brand-indigo);
+  --color-brand-lavender: var(--brand-lavender-soft);
+  --color-brand-teal: var(--brand-teal-soft);
 
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -145,10 +206,11 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: calc(var(--radius) - 2px);
+  --radius-xl: var(--radius);
+  --radius-2xl: calc(var(--radius) + 4px);
 }
 
 @layer base {
@@ -160,6 +222,7 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
 
   body {
@@ -168,80 +231,218 @@
   }
 
   h1,
-  h2,
+  h2 {
+    font-family: var(--font-serif);
+    letter-spacing: -0.025em;
+  }
+
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.015em;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
   }
 }
 
 @layer utilities {
-  .studysync-hero-surface {
-    background-image:
-      radial-gradient(
-        60rem 28rem at 12% -10%,
-        color-mix(in srgb, var(--primary) 16%, transparent),
-        transparent 65%
-      ),
-      radial-gradient(
-        45rem 26rem at 88% 4%,
-        color-mix(in srgb, var(--lavender) 18%, transparent),
-        transparent 65%
-      ),
-      radial-gradient(
-        40rem 22rem at 70% 100%,
-        color-mix(in srgb, var(--teal) 10%, transparent),
-        transparent 70%
-      );
+  .font-editorial {
+    font-family: var(--font-serif);
   }
 
-  .studysync-gradient-text {
-    background-image: linear-gradient(
-      120deg,
-      var(--primary) 0%,
-      var(--lavender) 55%,
-      var(--teal) 100%
+  /* Subtle warm print-block radial wash for hero & editorial banners */
+  .studysync-hero-surface {
+    background-color: #ffcc32;
+    background-image:
+      radial-gradient(circle at 12% 18%, rgba(255, 242, 204, 0.72) 0, transparent 42%),
+      radial-gradient(circle at 88% 82%, rgba(231, 43, 120, 0.16) 0, transparent 46%);
+  }
+
+  .dark .studysync-hero-surface {
+    background-color: #211432;
+    background-image:
+      radial-gradient(circle at 10% 10%, rgba(112, 28, 57, 0.65) 0, transparent 45%),
+      radial-gradient(circle at 90% 85%, rgba(255, 204, 50, 0.12) 0, transparent 42%);
+  }
+
+  /* Expressive Indian block-print diamond dot motif (decorative only) */
+  .print-motif-bg {
+    background-image: radial-gradient(rgba(112, 28, 57, 0.11) 1.5px, transparent 1.5px);
+    background-size: 20px 20px;
+  }
+
+  .dark .print-motif-bg {
+    background-image: radial-gradient(rgba(255, 204, 50, 0.08) 1.5px, transparent 1.5px);
+    background-size: 20px 20px;
+  }
+
+  /* Subtle vintage paper grain for journal-like warmth without harming readability */
+  .retro-paper-grain {
+    background-image:
+      radial-gradient(rgba(112, 28, 57, 0.045) 1px, transparent 1px),
+      radial-gradient(rgba(37, 33, 107, 0.03) 1px, transparent 1px);
+    background-size:
+      26px 26px,
+      19px 19px;
+    background-position:
+      0 0,
+      9px 11px;
+  }
+
+  .dark .retro-paper-grain {
+    background-image:
+      radial-gradient(rgba(255, 204, 50, 0.035) 1px, transparent 1px),
+      radial-gradient(rgba(231, 43, 120, 0.025) 1px, transparent 1px);
+    background-size:
+      26px 26px,
+      19px 19px;
+    background-position:
+      0 0,
+      9px 11px;
+  }
+
+  /* Vintage newspaper clipping surface for scrapbook quote cards */
+  .retro-newsprint {
+    background-color: #f6ead0;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(37, 33, 107, 0.035) 0 1px, transparent 1px 18px),
+      radial-gradient(rgba(112, 28, 57, 0.07) 0.9px, transparent 0.9px);
+    background-size:
+      100% 18px,
+      12px 12px;
+  }
+
+  .dark .retro-newsprint {
+    background-color: #241c3a;
+    background-image:
+      repeating-linear-gradient(0deg, rgba(255, 242, 204, 0.035) 0 1px, transparent 1px 18px),
+      radial-gradient(rgba(255, 204, 50, 0.05) 0.9px, transparent 0.9px);
+    background-size:
+      100% 18px,
+      12px 12px;
+  }
+
+  /* Deep maroon velvet-textured poster surface (Reference 4 inspiration) */
+  .retro-maroon-poster {
+    background-color: #6b1734;
+    background-image:
+      radial-gradient(circle at 22% 18%, rgba(231, 43, 120, 0.22) 0, transparent 48%),
+      radial-gradient(circle at 78% 82%, rgba(255, 204, 50, 0.14) 0, transparent 44%),
+      repeating-linear-gradient(-45deg, rgba(255, 242, 204, 0.025) 0 2px, transparent 2px 10px);
+  }
+
+  /* Indian vintage poster ornamental double border (Reference 1 inspiration) */
+  .retro-ornate-frame {
+    border: 2px solid #701c39;
+    box-shadow:
+      inset 0 0 0 5px #fff2cc,
+      inset 0 0 0 6.5px rgba(112, 28, 57, 0.45),
+      6px 6px 0 #25216b;
+  }
+
+  .dark .retro-ornate-frame {
+    border: 2px solid #ffcc32;
+    box-shadow:
+      inset 0 0 0 5px #1d1733,
+      inset 0 0 0 6.5px rgba(255, 204, 50, 0.45),
+      6px 6px 0 #e72b78;
+  }
+
+  /* Subtle masking-tape accent strip for scrapbook cards */
+  .retro-tape {
+    background-color: rgba(255, 204, 50, 0.68);
+    border-left: 1px dashed rgba(112, 28, 57, 0.28);
+    border-right: 1px dashed rgba(112, 28, 57, 0.28);
+    box-shadow: 0 2px 6px rgba(37, 33, 107, 0.12);
+  }
+
+  .dark .retro-tape {
+    background-color: rgba(255, 204, 50, 0.32);
+    border-left: 1px dashed rgba(255, 242, 204, 0.28);
+    border-right: 1px dashed rgba(255, 242, 204, 0.28);
+  }
+
+  /* Crisp letterpress/risograph frame border */
+  .print-stamp-frame {
+    border: 2px solid #25216b;
+    box-shadow: 5px 5px 0 #701c39;
+  }
+
+  .dark .print-stamp-frame {
+    border: 2px solid #ffcc32;
+    box-shadow: 5px 5px 0 #e72b78;
+  }
+
+  /* Gentle retro poster tilt for scrapbook cards */
+  .retro-tilt-left {
+    transform: rotate(-1.2deg);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .retro-tilt-right {
+    transform: rotate(1.1deg);
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .retro-tilt-left:hover,
+  .retro-tilt-right:hover {
+    transform: rotate(0deg) translateY(-2px);
+  }
+
+  /* Decorative geometric print band */
+  .print-band {
+    height: 10px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      #701c39 0 18px,
+      #ffcc32 18px 36px,
+      #25216b 36px 54px,
+      #e72b78 54px 72px,
+      #28654a 72px 90px
     );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  }
+
+  .studysync-card-surface {
+    box-shadow: var(--shadow-card);
+  }
+
+  .studysync-floating-surface {
+    box-shadow: var(--shadow-floating);
   }
 
   .studysync-card-hover {
     transition:
-      transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
-      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 180ms ease;
+      transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 200ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 200ms ease;
   }
 
   .studysync-card-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 30px -14px rgba(11, 19, 43, 0.16);
-  }
-
-  .dark .studysync-card-hover:hover {
-    box-shadow: 0 14px 32px -12px rgba(0, 0, 0, 0.45);
+    transform: translate(-1px, -2px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--border-strong);
   }
 
   .studysync-page-enter {
-    animation: studysync-fade-up 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: studysync-fade-up 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .studysync-quote-fade {
-    animation: studysync-fade 420ms ease both;
+    animation: studysync-fade 380ms ease both;
   }
 
   .studysync-grid-pattern {
     background-image:
       linear-gradient(
         to right,
-        color-mix(in srgb, var(--border) 55%, transparent) 1px,
+        color-mix(in srgb, var(--border) 60%, transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         to bottom,
-        color-mix(in srgb, var(--border) 55%, transparent) 1px,
+        color-mix(in srgb, var(--border) 60%, transparent) 1px,
         transparent 1px
       );
     background-size: 40px 40px;
@@ -260,7 +461,7 @@
 @keyframes studysync-fade-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -274,7 +475,11 @@
     animation: none;
   }
 
-  .studysync-card-hover:hover {
+  .studysync-card-hover:hover,
+  .retro-tilt-left,
+  .retro-tilt-right,
+  .retro-tilt-left:hover,
+  .retro-tilt-right:hover {
     transform: none;
   }
 }

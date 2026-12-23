@@ -1,12 +1,11 @@
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
-  Briefcase,
   CheckCircle2,
   Compass,
   FileText,
-  FolderOpen,
   GraduationCap,
   Layers,
   Lock,
@@ -14,123 +13,234 @@ import {
   ShieldCheck,
   Sparkles,
   Target,
-  TrendingUp,
 } from "lucide-react";
-import heroStudentImage from "@/assets/hero-student.jpg";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { MotivationalQuoteCard } from "@/components/shared/motivational-quote-card";
+import {
+  AllIzzWellCutout,
+  FloralCorner,
+  LotusBlossom,
+  LotusDivider,
+  QuoteCollageSection,
+  VintageSunburst,
+} from "@/components/shared/retro-motifs";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 
-const FEATURE_OVERVIEW = [
+const HERO_POSTER_SRC = "/images/studysync-references/reference-05-all-is-well-hero.jpg";
+
+const MODULE_SHOWCASE = [
+  {
+    icon: Layers,
+    title: "Study Materials",
+    tag: "5 Subjects · 66 Topics",
+    edition: "Issue 01",
+    description:
+      "Structured beginner-friendly notes for DSA, OOPD, OS, C, and C++ with copyable code and free attributed links.",
+    cardClass: "bg-[#25216B] text-[#FFF9EA] border-[#25216B] shadow-[5px_5px_0_#FFCC32]",
+    descClass: "text-[#EAE6FF]",
+    iconWrap: "bg-[#FFCC32] text-[#25216B]",
+    badgeClass: "border-[#FFCC32]/50 bg-[#FFCC32]/15 text-[#FFCC32]",
+    ctaClass: "text-[#FFCC32]",
+    to: "/resources",
+    span: "lg:col-span-7",
+    tilt: "",
+  },
   {
     icon: BookOpen,
     title: "Academic Hub",
+    tag: "SGPA · Attendance",
+    edition: "Issue 02",
     description:
-      "Unify semesters, courses, assignments, exams, SGPA/CGPA calculations, and future attendance tracking in one calm view.",
-    tone: "bg-primary/10 text-primary",
+      "Semesters, courses, safe-skip attendance math, assessments, and interactive GPA trend charts.",
+    cardClass:
+      "retro-newsprint text-[#25216B] dark:text-[#FFF5DB] border-[#701C39]/45 shadow-[5px_5px_0_#701C39]",
+    descClass: "text-[#5C463B] dark:text-[#E5D2B5]",
+    iconWrap: "bg-[#701C39] text-[#FFF2CC]",
+    badgeClass:
+      "border-[#701C39]/35 bg-white/75 dark:bg-black/25 text-[#701C39] dark:text-[#FFD454]",
+    ctaClass: "text-[#701C39] dark:text-[#FFCC32]",
     to: "/academics",
+    span: "lg:col-span-5",
+    tilt: "lg:mt-4",
   },
   {
     icon: Sparkles,
     title: "AI Learning Hub",
+    tag: "Gemini Edge Ready",
+    edition: "Issue 03",
     description:
-      "Provider-independent AI architecture (Google Gemini first) built for honest, secure server-side study guidance.",
-    tone: "bg-lavender/12 text-lavender",
+      "Server-side AI assistant & Notes-to-Quiz paired with live deterministic Adaptive Planner, Study DNA, and Risk Alerts.",
+    cardClass:
+      "bg-[#FDE4EF] dark:bg-[#3A192C] text-[#55142B] dark:text-[#FFE3EC] border-[#E72B78]/45 shadow-[5px_5px_0_#25216B]",
+    descClass: "text-[#701C39]/90 dark:text-[#F5C6D8]",
+    iconWrap: "bg-[#E72B78] text-white",
+    badgeClass:
+      "border-[#E72B78]/40 bg-white/80 dark:bg-black/25 text-[#8F1448] dark:text-[#FFD2E5]",
+    ctaClass: "text-[#8F1448] dark:text-[#FF8BB8]",
     to: "/ai",
+    span: "lg:col-span-5",
+    tilt: "",
   },
   {
     icon: Compass,
-    title: "CareerSync",
+    title: "CareerSync & Placements",
+    tag: "Year 1–4 Roadmaps",
+    edition: "Issue 04",
     description:
-      "Discover paths, follow Year 1–4 roadmaps, identify real skill gaps, and plan portfolio projects that stand out.",
-    tone: "bg-teal/12 text-teal",
+      "Explore CS career tracks, measure real skill gaps, and track genuine internship and job applications cleanly.",
+    cardClass: "bg-[#28654A] text-[#FFF9EA] border-[#1B4B35] shadow-[5px_5px_0_#FFCC32]",
+    descClass: "text-[#E1F3E9]",
+    iconWrap: "bg-[#FFF2CC] text-[#1B4B35]",
+    badgeClass: "border-[#FFF2CC]/45 bg-[#FFF2CC]/15 text-[#FFF2CC]",
+    ctaClass: "text-[#FFCC32]",
     to: "/career",
+    span: "lg:col-span-7",
+    tilt: "",
   },
   {
     icon: FileText,
-    title: "Resume & Interviews",
-    description:
-      "Prepared slots for ATS-aware resume building, JD matching, technical & HR drills, and coding prep.",
-    tone: "bg-primary/10 text-primary",
+    title: "Resume Builder",
+    tag: "Print / PDF Export",
+    edition: "Issue 05",
+    description: "Classic & modern ATS-clean templates, profile import, and keyword checks.",
+    cardClass: "bg-card text-foreground border-border-strong shadow-[4px_4px_0_#701C39]",
+    descClass: "text-muted-foreground",
+    iconWrap: "bg-[#25216B]/10 text-[#25216B] dark:bg-[#FFCC32]/15 dark:text-[#FFCC32]",
+    badgeClass: "border-border-strong bg-muted text-foreground",
+    ctaClass: "text-primary",
     to: "/resume",
+    span: "lg:col-span-4",
+    tilt: "",
   },
   {
-    icon: Briefcase,
-    title: "Placement Tracker",
+    icon: MessageSquareCode,
+    title: "Interview Prep",
+    tag: "4 Core Pillars",
+    edition: "Issue 06",
     description:
-      "Track internship and job applications cleanly with transparent placement readiness progress metrics.",
-    tone: "bg-teal/12 text-teal",
-    to: "/placements",
+      "Technical, coding, HR STAR stories, and aptitude practice with confidence ratings.",
+    cardClass: "bg-card text-foreground border-border-strong shadow-[4px_4px_0_#25216B]",
+    descClass: "text-muted-foreground",
+    iconWrap: "bg-[#E72B78]/12 text-[#8F1448] dark:bg-[#E72B78]/20 dark:text-[#FF8BB8]",
+    badgeClass: "border-border-strong bg-muted text-foreground",
+    ctaClass: "text-primary",
+    to: "/interviews",
+    span: "lg:col-span-4",
+    tilt: "",
   },
   {
     icon: Target,
     title: "My Journey",
+    tag: "Goals & Streaks",
+    edition: "Issue 07",
     description:
-      "Bridge daily study habits with long-term goals, milestones, vision boards, and thoughtful reflection.",
-    tone: "bg-lavender/12 text-lavender",
+      "Personal milestones, timezone-safe check-in streaks, focus rooms, and real timeline.",
+    cardClass: "bg-card text-foreground border-border-strong shadow-[4px_4px_0_#28654A]",
+    descClass: "text-muted-foreground",
+    iconWrap: "bg-[#28654A]/12 text-[#1B4B35] dark:bg-[#6ED9A5]/15 dark:text-[#6ED9A5]",
+    badgeClass: "border-border-strong bg-muted text-foreground",
+    ctaClass: "text-primary",
     to: "/journey",
+    span: "lg:col-span-4",
+    tilt: "",
   },
 ] as const;
 
-const ACADEMIC_HIGHLIGHTS = [
-  "Course-linked assignments, labs, quizzes, and exam schedules",
-  "Weighted SGPA and CGPA tracking built for university grading",
-  "Upcoming deadline radar so finals never sneak up on you",
-  "Designed to expand cleanly into attendance & academic analytics",
+const WORKFLOW_STEPS = [
+  {
+    step: "01",
+    title: "Set up your semester",
+    detail: "Add courses, attendance minimums, exams, and your target career track in minutes.",
+    accent: "bg-[#701C39] text-[#FFF2CC]",
+    border: "border-[#701C39]/45",
+  },
+  {
+    step: "02",
+    title: "Learn & track daily",
+    detail: "Read structured free CS notes, log lectures, and keep real streaks without burnout.",
+    accent: "bg-[#FFCC32] text-[#25216B]",
+    border: "border-[#25216B]/45",
+  },
+  {
+    step: "03",
+    title: "Launch with proof",
+    detail:
+      "Convert completed work into a clean resume, interview readiness, and application tracking.",
+    accent: "bg-[#28654A] text-[#FFF2CC]",
+    border: "border-[#28654A]/45",
+  },
 ] as const;
 
-const CAREER_STAGES = [
-  { year: "Year 1", focus: "Explore fundamentals, habits & campus curiosity", progress: 100 },
-  { year: "Year 2", focus: "Build core CS/domain depth & first real projects", progress: 72 },
-  { year: "Year 3", focus: "Internships, DSA consistency & resume polish", progress: 48 },
-  { year: "Final Year", focus: "Placement readiness, interviews & confident launch", progress: 22 },
+const CAREER_ROADMAP_PREVIEW = [
+  { year: "Year 1", focus: "C basics, Big-O, study habits & campus curiosity", progress: 100 },
+  { year: "Year 2", focus: "DSA depth, OOPD patterns & first portfolio apps", progress: 72 },
+  { year: "Year 3", focus: "OS internals, internships & tailored resume polish", progress: 48 },
+  {
+    year: "Final Year",
+    focus: "Interviews, placements & confident graduation launch",
+    progress: 24,
+  },
 ] as const;
 
 export function LandingPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      {/* Sticky Glass Navigation */}
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background text-foreground retro-paper-grain">
+      {/* Signature Block-Print Top Ribbon */}
+      <div className="print-band" aria-hidden="true" />
+
+      {/* Expressive Retro Editorial Header */}
+      <header className="sticky top-0 z-40 border-b-2 border-[#701C39]/25 bg-background/94 backdrop-blur-md dark:border-border">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
             to="/"
             className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <BrandMark subtitle="Student Life Organiser" />
+            <BrandMark />
           </Link>
 
           <nav
             aria-label="Landing page sections"
-            className="hidden items-center gap-6 text-sm font-medium text-muted-foreground lg:flex"
+            className="hidden items-center gap-6 text-[13.5px] font-semibold text-foreground/85 lg:flex"
           >
-            <a href="#features" className="transition-colors hover:text-foreground">
-              Features
+            <a
+              href="#quotes"
+              className="transition-colors hover:text-[#701C39] dark:hover:text-[#FFCC32]"
+            >
+              Scrapbook
             </a>
-            <a href="#academics" className="transition-colors hover:text-foreground">
+            <a
+              href="#features"
+              className="transition-colors hover:text-[#701C39] dark:hover:text-[#FFCC32]"
+            >
+              Modules
+            </a>
+            <a
+              href="#academics"
+              className="transition-colors hover:text-[#701C39] dark:hover:text-[#FFCC32]"
+            >
               Academics
             </a>
-            <a href="#career" className="transition-colors hover:text-foreground">
+            <a
+              href="#career"
+              className="transition-colors hover:text-[#701C39] dark:hover:text-[#FFCC32]"
+            >
               Career
             </a>
-            <a href="#ai" className="transition-colors hover:text-foreground">
-              AI Hub
-            </a>
-            <a href="#goals" className="transition-colors hover:text-foreground">
-              Goals
+            <a
+              href="#how-it-works"
+              className="transition-colors hover:text-[#701C39] dark:hover:text-[#FFCC32]"
+            >
+              How it works
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5 sm:gap-3">
-            <ThemeToggle className="hidden sm:inline-flex" />
-            <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
-              <Link to="/login">Sign In</Link>
-            </Button>
-            <Button size="sm" asChild>
-              <Link to="/signup">
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle variant="compact" />
+            <Button size="sm" variant="navy" asChild className="hidden sm:inline-flex">
+              <Link to="/dashboard">
                 Get Started
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -140,106 +250,108 @@ export function LandingPage() {
       </header>
 
       <main>
-        {/* Hero Section */}
-        <section className="relative overflow-hidden studysync-hero-surface border-b border-border/60">
-          <div className="pointer-events-none absolute inset-0 studysync-grid-pattern opacity-45 [mask-image:radial-gradient(ellipse_at_center,black_35%,transparent_80%)]" />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-24">
-            {/* Hero Copy */}
-            <div className="space-y-7 lg:col-span-6">
-              <div className="inline-flex flex-wrap items-center gap-2">
-                <Badge variant="lavender">
-                  <Sparkles className="h-3 w-3" />
-                  StudySync · Student Life Organiser
-                </Badge>
-                <Badge variant="teal">Phase 2 · Auth &amp; Setup</Badge>
-              </div>
+        {/* RETRO BOLLYWOOD & MANGO-YELLOW POSTER HERO */}
+        <section className="relative overflow-hidden border-b-2 border-[#701C39] studysync-hero-surface dark:border-[#FFCC32]/40">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 print-motif-bg" />
+          <FloralCorner
+            className="absolute -left-3 -top-3 hidden h-32 w-32 opacity-80 lg:block"
+            petalColor="#701C39"
+            leafColor="#28654A"
+            centerColor="#FFCC32"
+          />
+          <VintageSunburst className="absolute -bottom-12 left-[40%] hidden h-36 w-36 opacity-30 lg:block" />
 
-              <div className="space-y-4">
-                <h1 className="font-display text-4xl font-extrabold tracking-tight text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.06]">
+          <div className="relative mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+            <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="space-y-6 lg:col-span-7">
+                <div className="inline-flex flex-wrap items-center gap-2 rounded-full border-2 border-[#701C39] bg-[#FFF2CC] px-3.5 py-1 text-xs font-bold text-[#701C39] shadow-[3px_3px_0_#25216B] dark:border-[#FFCC32] dark:bg-[#3A192C] dark:text-[#FFCC32] dark:shadow-[3px_3px_0_#E72B78]">
+                  <span className="h-2 w-2 rounded-full bg-[#E72B78]" aria-hidden="true" />
+                  StudySync — Your Student Life Organiser
+                </div>
+
+                <h1 className="font-editorial text-[2.65rem] font-extrabold leading-[1.03] tracking-[-0.035em] text-[#25216B] sm:text-[3.5rem] lg:text-[4.25rem] dark:text-[#FFF5DB]">
                   Your Academic Life,{" "}
-                  <span className="studysync-gradient-text">Finally in Sync.</span>
+                  <span className="italic text-[#701C39] underline decoration-[#E72B78] decoration-4 underline-offset-8 dark:text-[#FFCC32] dark:decoration-[#FF6BA8]">
+                    Finally in Sync.
+                  </span>
                 </h1>
-                <p className="max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+
+                <p className="max-w-xl text-[16px] font-medium leading-relaxed text-[#3D2930] sm:text-[18px] dark:text-[#F0E3CC]">
                   Plan smarter. Learn better. Build your skills. Prepare for your dream career.
                 </p>
+
+                <div className="pt-1">
+                  <AllIzzWellCutout />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3.5 pt-2">
+                  <Button size="lg" variant="navy" asChild>
+                    <Link to="/signup">
+                      Get Started
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    asChild
+                    className="border-2 border-[#701C39] bg-[#FFF9EA] text-[#701C39] shadow-[3px_3px_0_#25216B] hover:bg-white dark:border-[#FFCC32] dark:bg-[#1D1733] dark:text-[#FFF5DB] dark:shadow-[3px_3px_0_#E72B78]"
+                  >
+                    <a href="#features">Explore Features</a>
+                  </Button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-3 text-xs font-bold text-[#25216B] dark:text-[#E7D8BF]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4 text-[#28654A] dark:text-[#6ED9A5]" />
+                    66 free CS study notes
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <ShieldCheck className="h-4 w-4 text-[#701C39] dark:text-[#FFCC32]" />
+                    PKCE auth &amp; RLS ready
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Lock className="h-4 w-4 text-[#25216B] dark:text-[#FF8BB8]" />
+                    Zero keys in browser
+                  </span>
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <Button size="lg" asChild>
-                  <Link to="/signup">
-                    Get Started
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button variant="outline" size="lg" asChild>
-                  <a href="#features">Explore Features</a>
-                </Button>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-xs font-medium text-muted-foreground sm:text-sm">
-                <span className="inline-flex items-center gap-1.5">
-                  <CheckCircle2 className="h-4 w-4 text-teal" />
-                  Built for college life
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                  Privacy-first architecture
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Layers className="h-4 w-4 text-lavender" />
-                  Light &amp; Dark modes
-                </span>
-              </div>
-
-              <div className="sm:hidden pt-1">
-                <ThemeToggle />
-              </div>
-            </div>
-
-            {/* Hero Editorial Photograph */}
-            <div className="relative lg:col-span-6">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -inset-4 rounded-[2rem] bg-gradient-to-tr from-primary/20 via-lavender/18 to-teal/15 blur-2xl"
-              />
-              <div className="relative overflow-hidden rounded-[1.75rem] border border-border/80 bg-card p-2 shadow-2xl shadow-brand-navy/10 dark:shadow-black/40">
-                <div className="overflow-hidden rounded-[1.25rem]">
-                  <img
-                    src={heroStudentImage}
-                    alt="Focused college student studying at a sunlit desk with a laptop, textbooks, open notebook, and ceramic mug"
-                    className="aspect-[4/3] w-full object-cover object-center"
-                    loading="eager"
+              {/* Exact Original Uploaded "AaL izz well" Poster in Ornamental Vintage Frame */}
+              <div className="relative lg:col-span-5">
+                <div className="relative mx-auto max-w-[330px] sm:max-w-[360px] lg:max-w-[380px]">
+                  <span
+                    aria-hidden="true"
+                    className="retro-tape absolute -top-3 left-1/2 z-20 h-6 w-24 -translate-x-1/2 -rotate-2 rounded-[2px]"
                   />
-                </div>
-              </div>
 
-              {/* Subtle Floating Preview Badges */}
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-0 sm:block">
-                <div className="rounded-2xl border border-border bg-card/95 p-3.5 shadow-lg backdrop-blur-md sm:absolute sm:-left-6 sm:bottom-8 sm:w-52">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-teal/15 text-teal">
-                      <TrendingUp className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <p className="text-[11px] font-medium text-muted-foreground">Weekly Focus</p>
-                      <p className="font-mono text-sm font-bold text-foreground">
-                        24.5 hrs (Sample)
-                      </p>
-                    </div>
+                  <div
+                    aria-hidden="true"
+                    className="absolute -left-7 top-6 z-20 hidden h-20 w-20 -rotate-12 items-center justify-center rounded-full border-2 border-[#FFF2CC] bg-[#701C39] text-center font-mono text-[10px] font-extrabold leading-tight text-[#FFCC32] shadow-[3px_3px_0_#25216B] sm:flex"
+                  >
+                    11:11
+                    <br />
+                    FOCUS
+                    <br />
+                    EDITION
                   </div>
-                </div>
 
-                <div className="rounded-2xl border border-border bg-card/95 p-3.5 shadow-lg backdrop-blur-md sm:absolute sm:-right-4 sm:top-8 sm:w-52">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-lavender/15 text-lavender">
-                      <GraduationCap className="h-4 w-4" />
-                    </span>
-                    <div>
-                      <p className="text-[11px] font-medium text-muted-foreground">Academic Sync</p>
-                      <p className="font-mono text-sm font-bold text-foreground">
-                        8.84 GPA (Sample)
-                      </p>
+                  <figure className="relative overflow-hidden rounded-[20px] bg-[#FFCC32] p-3 retro-ornate-frame dark:bg-[#241C3F]">
+                    <div className="overflow-hidden rounded-[12px] bg-[#FFDA29]">
+                      <img
+                        src={HERO_POSTER_SRC}
+                        alt="Retro yellow Bollywood-inspired college poster reading 'AaL izz well' featuring three cheerful friends celebrating student resilience"
+                        className="aspect-[2/3] w-full object-contain object-center"
+                      />
                     </div>
+                  </figure>
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#701C39] bg-[#FFF9EA] px-4 py-2.5 text-xs font-semibold text-[#25216B] shadow-[3px_3px_0_#28654A] dark:border-[#FFCC32]/60 dark:bg-[#1D1733] dark:text-[#FFF5DB]">
+                    <span className="inline-flex items-center gap-2">
+                      <GraduationCap className="h-4 w-4 text-[#701C39] dark:text-[#FFCC32]" />
+                      DSA · OOPD · OS · C · C++
+                    </span>
+                    <Badge variant="teal">10 Modules Live</Badge>
                   </div>
                 </div>
               </div>
@@ -247,382 +359,249 @@ export function LandingPage() {
           </div>
         </section>
 
-        {/* Dynamic Motivational Quote */}
+        {/* Rotating Journal Clipping Banner */}
         <section
-          aria-label="Daily motivational quote"
-          className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12"
+          aria-label="Daily motivation"
+          className="border-b border-border bg-background py-10"
         >
-          <MotivationalQuoteCard variant="banner" />
-        </section>
-
-        {/* Feature Overview */}
-        <section id="features" className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <div className="mx-auto max-w-2xl text-center space-y-3">
-            <Badge variant="default">Unified Platform</Badge>
-            <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Everything a student needs, connected in one rhythm
-            </h2>
-            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-              No more scattering lecture notes, spreadsheets, job links, and goals across six
-              disconnected apps. Every module links cleanly inside one workspace.
-            </p>
-          </div>
-
-          <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {FEATURE_OVERVIEW.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <Link
-                  key={feature.title}
-                  to={feature.to}
-                  className="group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-2xl"
-                >
-                  <Card className="h-full studysync-card-hover group-hover:border-primary/40">
-                    <CardHeader>
-                      <div
-                        className={`mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl ${feature.tone}`}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <CardTitle className="flex items-center justify-between gap-2 text-lg">
-                        <span>{feature.title}</span>
-                        <ArrowRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
-                      </CardTitle>
-                      <CardDescription className="text-sm leading-relaxed">
-                        {feature.description}
-                      </CardDescription>
-                    </CardHeader>
-                  </Card>
-                </Link>
-              );
-            })}
+          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+            <MotivationalQuoteCard variant="banner" />
           </div>
         </section>
 
-        {/* Academic Organisation Section */}
-        <section id="academics" className="border-y border-border/70 bg-card/50 py-16 sm:py-20">
-          <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-            <div className="space-y-5 lg:col-span-6">
-              <Badge variant="default">Academic Organisation</Badge>
-              <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Stay ahead of every syllabus, assignment, and exam
-              </h2>
-              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Replace frantic finals-week catch-up with clear semester structure. Track courses,
-                prioritize upcoming deliverables, and watch your GPA trajectory with calm precision.
+        {/* Scrapbook Motivational Quote Collage (All 5 Exact Quotes) */}
+        <div id="quotes">
+          <QuoteCollageSection />
+        </div>
+
+        {/* Asymmetric Poster-Style Module Showcase */}
+        <section id="features" className="relative py-16 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="space-y-2">
+                <Badge variant="navy">Complete Platform</Badge>
+                <h2 className="font-editorial text-3xl font-extrabold text-foreground sm:text-4xl">
+                  Every part of college life, printed in clarity.
+                </h2>
+              </div>
+              <p className="max-w-sm text-sm text-muted-foreground">
+                No scattered spreadsheets or noisy templates — one expressive, journal-inspired
+                workspace crafted for CS students.
               </p>
-              <ul className="space-y-3 pt-1">
-                {ACADEMIC_HIGHLIGHTS.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-sm text-foreground">
-                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <Button variant="outline" asChild className="mt-2">
-                <Link to="/academics">
-                  Explore Academic Hub
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Button>
             </div>
 
-            <div className="lg:col-span-6">
-              <Card className="overflow-hidden border-border/90 shadow-xl shadow-brand-navy/5 dark:shadow-black/30">
-                <CardHeader className="border-b border-border/70 bg-muted/30">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <CardTitle>Semester Overview</CardTitle>
-                      <CardDescription>Sample interface preview — not live data</CardDescription>
-                    </div>
-                    <Badge variant="teal">Sample</Badge>
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-4 p-6">
-                  {[
-                    {
-                      code: "CS-301",
-                      name: "Data Structures & Algorithms",
-                      pct: 84,
-                      tone: "royal" as const,
-                    },
-                    {
-                      code: "CS-304",
-                      name: "Database Management Systems",
-                      pct: 76,
-                      tone: "teal" as const,
-                    },
-                    {
-                      code: "CS-309",
-                      name: "Operating Systems",
-                      pct: 68,
-                      tone: "lavender" as const,
-                    },
-                    {
-                      code: "MA-204",
-                      name: "Probability & Statistics",
-                      pct: 91,
-                      tone: "royal" as const,
-                    },
-                  ].map((course) => (
-                    <div key={course.code} className="space-y-1.5">
-                      <div className="flex items-center justify-between gap-2 text-sm">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="font-mono text-xs font-semibold text-primary">
-                            {course.code}
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-12">
+              {MODULE_SHOWCASE.map((mod) => {
+                const Icon = mod.icon;
+                return (
+                  <Link
+                    key={mod.title}
+                    to={mod.to}
+                    className={`group flex flex-col justify-between gap-6 rounded-2xl border-2 p-6 studysync-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${mod.cardClass} ${mod.span} ${mod.tilt}`}
+                  >
+                    <div className="space-y-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-3">
+                          <span
+                            className={`inline-flex h-11 w-11 items-center justify-center rounded-xl ${mod.iconWrap}`}
+                          >
+                            <Icon className="h-5 w-5" aria-hidden="true" />
                           </span>
-                          <span className="truncate font-medium text-foreground">
-                            {course.name}
+                          <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] opacity-75">
+                            {mod.edition}
                           </span>
                         </div>
-                        <span className="font-mono text-xs text-muted-foreground">
-                          {course.pct}%
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${mod.badgeClass}`}
+                        >
+                          {mod.tag}
                         </span>
                       </div>
-                      <Progress value={course.pct} variant={course.tone} label={course.name} />
+
+                      <div className="space-y-2">
+                        <h3 className="font-editorial text-2xl font-bold leading-snug">
+                          {mod.title}
+                        </h3>
+                        <p className={`text-sm leading-relaxed ${mod.descClass}`}>
+                          {mod.description}
+                        </p>
+                      </div>
                     </div>
-                  ))}
-                </CardContent>
-              </Card>
-            </div>
-          </div>
-        </section>
 
-        {/* Career Development Section */}
-        <section id="career" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="order-2 lg:order-1 lg:col-span-6">
-              <div className="grid gap-3 sm:grid-cols-2">
-                {CAREER_STAGES.map((stage) => (
-                  <Card key={stage.year} className="studysync-card-hover">
-                    <CardHeader className="pb-3">
-                      <div className="flex items-center justify-between">
-                        <Badge variant={stage.progress === 100 ? "teal" : "default"}>
-                          {stage.year}
-                        </Badge>
-                        <span className="font-mono text-xs text-muted-foreground">
-                          {stage.progress}%
-                        </span>
-                      </div>
-                      <CardDescription className="pt-2 text-xs leading-relaxed text-foreground">
-                        {stage.focus}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                      <Progress
-                        value={stage.progress}
-                        variant={stage.progress >= 70 ? "teal" : "royal"}
-                        label={`${stage.year} sample roadmap`}
-                      />
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-              <p className="mt-3 text-center text-xs text-muted-foreground lg:text-left">
-                Illustration uses sample progress values. Personalised Year 1–4 roadmaps unlock in
-                CareerSync.
-              </p>
-            </div>
-
-            <div className="order-1 space-y-5 lg:order-2 lg:col-span-6">
-              <Badge variant="teal">Career Development</Badge>
-              <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                Turn college years into clear, placement-ready momentum
-              </h2>
-              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-                Start early without feeling overwhelmed. CareerSync connects what you study in class
-                with real role requirements, resume readiness, interview practice, and internship
-                tracking.
-              </p>
-              <div className="flex flex-wrap gap-2 pt-1">
-                <Button variant="outline" size="sm" asChild>
-                  <Link to="/career">
-                    <Compass className="h-3.5 w-3.5 text-teal" />
-                    CareerSync
-                  </Link>
-                </Button>
-                <Button variant="outline" size="sm" asChild>
-                  <Link to="/resume">
-                    <FileText className="h-3.5 w-3.5 text-lavender" />
-                    Resume Builder
-                  </Link>
-                </Button>
-                <Button variant="outline" size="sm" asChild>
-                  <Link to="/interviews">
-                    <MessageSquareCode className="h-3.5 w-3.5 text-primary" />
-                    Interview Prep
-                  </Link>
-                </Button>
-                <Button variant="outline" size="sm" asChild>
-                  <Link to="/placements">
-                    <Briefcase className="h-3.5 w-3.5 text-teal" />
-                    Placements
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* AI-Powered Learning Section */}
-        <section
-          id="ai"
-          className="relative overflow-hidden border-y border-border/70 bg-brand-navy text-white py-16 sm:py-20"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-[radial-gradient(50rem_25rem_at_15%_10%,rgba(37,99,235,0.28),transparent_65%),radial-gradient(45rem_24rem_at_85%_85%,rgba(124,108,246,0.26),transparent_65%),radial-gradient(35rem_20rem_at_55%_45%,rgba(20,184,166,0.12),transparent_70%)]"
-          />
-          <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-            <div className="space-y-5 lg:col-span-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white/90">
-                <Sparkles className="h-3.5 w-3.5 text-[#A59BFF]" />
-                AI Learning Hub · Planned for Phase 7
-              </div>
-              <h2 className="font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-                Real, secure AI guidance — never gimmicks or fake responses
-              </h2>
-              <p className="text-sm leading-relaxed text-slate-300 sm:text-base">
-                StudySync&apos;s AI layer runs strictly server-side through Supabase Edge Functions,
-                starting with the Google Gemini API behind a provider-independent interface. Your
-                API keys never touch the browser.
-              </p>
-              <div className="flex flex-wrap gap-3 pt-1">
-                <Button variant="lavender" asChild>
-                  <Link to="/ai">
-                    Inspect AI Hub Plan
-                    <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </Button>
-                <Button
-                  variant="outline"
-                  className="border-white/20 bg-white/5 text-white hover:bg-white/12 hover:text-white"
-                  asChild
-                >
-                  <Link to="/resources">
-                    <FolderOpen className="h-4 w-4" />
-                    Document Vault Plan
-                  </Link>
-                </Button>
-              </div>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6">
-              {[
-                {
-                  icon: Lock,
-                  title: "Server-Side Secrets Only",
-                  text: "Gemini API keys live exclusively in Supabase Edge Function secrets with JWT verification.",
-                },
-                {
-                  icon: Layers,
-                  title: "Provider-Independent",
-                  text: "Clean adapter contract lets StudySync switch AI providers without rewriting the frontend.",
-                },
-                {
-                  icon: Sparkles,
-                  title: "Study Plans & Quizzes",
-                  text: "Built to evolve into adaptive study planners, notes-to-quiz generation, and Study DNA.",
-                },
-                {
-                  icon: ShieldCheck,
-                  title: "Rate-Limited & Honest",
-                  text: "Real usage logging and transparent error states—no fabricated AI outputs ever.",
-                },
-              ].map((card) => {
-                const Icon = card.icon;
-                return (
-                  <div
-                    key={card.title}
-                    className="rounded-2xl border border-white/12 bg-white/6 p-5 backdrop-blur-sm"
-                  >
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#5EEAD4]">
-                      <Icon className="h-4 w-4" />
+                    <span
+                      className={`inline-flex items-center gap-1.5 text-xs font-bold ${mod.ctaClass}`}
+                    >
+                      Open module
+                      <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </span>
-                    <h3 className="mt-3 font-display text-base font-semibold text-white">
-                      {card.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{card.text}</p>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
           </div>
         </section>
 
-        {/* Motivational Goals Section */}
-        <section id="goals" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="mx-auto max-w-2xl text-center space-y-3">
-            <Badge variant="lavender">My Journey</Badge>
-            <h2 className="font-display text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Connect today&apos;s checklist to your biggest dreams
-            </h2>
-            <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Grades and applications matter most when they serve a direction you actually care
-              about. Break long-term ambitions into calm, repeatable daily wins.
-            </p>
-          </div>
+        {/* Academic Hub Preview Band */}
+        <section
+          id="academics"
+          className="border-y-2 border-[#701C39]/20 bg-[#FFF2CC]/70 py-16 retro-paper-grain dark:border-border dark:bg-[#1B142E]"
+        >
+          <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+            <div className="space-y-5 lg:col-span-6">
+              <Badge variant="lavender">Academic Hub</Badge>
+              <h2 className="font-editorial text-3xl font-extrabold text-foreground sm:text-4xl">
+                Know exactly where your semester stands.
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
+                Track semesters, courses, credit-weighted SGPA/CGPA on 10-point or 4.0 scales,
+                assignments, and attendance recovery math — all without messy spreadsheets.
+              </p>
+              <Button variant="navy" asChild>
+                <Link to="/academics">
+                  Open Academic Hub
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
 
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {[
-              {
-                label: "Daily Goals",
-                title: "Small promises you keep",
-                desc: "Pair two high-focus tasks with a steady study rhythm that survives busy lecture weeks.",
-                value: 75,
-                tone: "teal" as const,
-              },
-              {
-                label: "Milestones",
-                title: "Measurable skill growth",
-                desc: "Track semester targets, certifications, and project launches in one visual timeline.",
-                value: 58,
-                tone: "royal" as const,
-              },
-              {
-                label: "Vision Board",
-                title: "Long-term clarity",
-                desc: "Preserved post-MVP space for dreams, reflection prompts, and motivational coaching.",
-                value: 40,
-                tone: "lavender" as const,
-              },
-            ].map((goal) => (
-              <Card key={goal.label} className="studysync-card-hover">
-                <CardHeader>
-                  <Badge variant={goal.tone === "royal" ? "default" : goal.tone} className="w-fit">
-                    {goal.label}
-                  </Badge>
-                  <CardTitle className="pt-2 text-lg">{goal.title}</CardTitle>
-                  <CardDescription className="leading-relaxed">{goal.desc}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-1.5">
-                  <div className="flex justify-between text-xs text-muted-foreground">
-                    <span>Sample progress</span>
-                    <span className="font-mono">{goal.value}%</span>
+            <div className="lg:col-span-6">
+              <div className="relative space-y-4 rounded-2xl bg-card p-6 retro-ornate-frame">
+                <span
+                  aria-hidden="true"
+                  className="retro-tape absolute -top-3 left-8 h-5 w-20 -rotate-2 rounded-[2px]"
+                />
+                <div className="flex items-center justify-between border-b border-dashed border-border-strong pb-3">
+                  <span className="font-display text-sm font-bold text-foreground">
+                    Semester Snapshot (Illustrative)
+                  </span>
+                  <Badge variant="teal">On Track</Badge>
+                </div>
+                <div className="grid grid-cols-3 gap-3 text-center">
+                  <div className="rounded-xl border border-[#701C39]/20 bg-[#FFF2CC] p-3 dark:bg-[#2B2012]">
+                    <p className="text-[11px] font-semibold text-[#701C39] dark:text-[#FFCC32]">
+                      SGPA
+                    </p>
+                    <p className="font-mono text-2xl font-bold text-[#25216B] dark:text-[#FFF5DB]">
+                      8.85
+                    </p>
                   </div>
-                  <Progress value={goal.value} variant={goal.tone} label={goal.title} />
-                </CardContent>
-              </Card>
-            ))}
+                  <div className="rounded-xl border border-[#28654A]/20 bg-[#DFEFE6] p-3 dark:bg-[#173428]">
+                    <p className="text-[11px] font-semibold text-[#1B4B35] dark:text-[#9DE2BE]">
+                      Attendance
+                    </p>
+                    <p className="font-mono text-2xl font-bold text-[#1B4B35] dark:text-[#A4EBC8]">
+                      84%
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#E72B78]/20 bg-[#FDE4EF] p-3 dark:bg-[#3A192C]">
+                    <p className="text-[11px] font-semibold text-[#8F1448] dark:text-[#FFD2E5]">
+                      Safe Skips
+                    </p>
+                    <p className="font-mono text-2xl font-bold text-[#701C39] dark:text-[#FF8BB8]">
+                      +3
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
+        </section>
 
-          {/* Closing CTA Card */}
-          <div className="mt-14 overflow-hidden rounded-3xl border border-border bg-gradient-to-br from-primary/10 via-card to-lavender/12 p-8 text-center shadow-sm sm:p-12">
-            <h2 className="font-display mx-auto max-w-2xl text-2xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Explore the StudySync workspace preview
-            </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm text-muted-foreground sm:text-base">
-              Tour the full dashboard UI, navigation shell, light/dark modes, and module roadmap.
-              Live accounts and Supabase sync begin in Phase 2.
+        {/* Career Year 1–4 Roadmap Preview */}
+        <section id="career" className="py-16 sm:py-20">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-10 max-w-2xl space-y-2">
+              <Badge variant="teal">CareerSync</Badge>
+              <h2 className="font-editorial text-3xl font-extrabold text-foreground sm:text-4xl">
+                A clear rhythm from Year 1 to placement day.
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {CAREER_ROADMAP_PREVIEW.map((item, idx) => (
+                <div
+                  key={item.year}
+                  className={`flex flex-col justify-between gap-4 rounded-2xl border-2 border-dashed border-[#701C39]/35 bg-card p-5 studysync-card-surface dark:border-border-strong ${idx % 2 === 1 ? "lg:mt-4" : ""}`}
+                >
+                  <div className="space-y-2">
+                    <Badge variant="secondary">{item.year}</Badge>
+                    <p className="text-sm font-medium leading-relaxed text-foreground">
+                      {item.focus}
+                    </p>
+                  </div>
+                  <Progress
+                    value={item.progress}
+                    variant="teal"
+                    label={`${item.year} milestone preview`}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* How It Works */}
+        <section id="how-it-works" className="border-t border-border bg-muted/50 py-16">
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-10 space-y-2 text-center">
+              <Badge variant="navy">How It Works</Badge>
+              <h2 className="font-editorial text-3xl font-extrabold text-foreground sm:text-4xl">
+                Three calm steps to steady progress.
+              </h2>
+              <LotusDivider className="text-[#701C39] dark:text-[#FFCC32]" />
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+              {WORKFLOW_STEPS.map((s) => (
+                <div
+                  key={s.step}
+                  className={`space-y-3 rounded-2xl border-2 bg-card p-6 studysync-card-surface ${s.border}`}
+                >
+                  <span
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-xl font-mono text-sm font-extrabold shadow-[2px_2px_0_rgba(37,33,107,0.2)] ${s.accent}`}
+                  >
+                    {s.step}
+                  </span>
+                  <h3 className="font-editorial text-lg font-bold text-foreground">{s.title}</h3>
+                  <p className="text-sm leading-relaxed text-muted-foreground">{s.detail}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Deep Maroon Velvet Closing CTA Band */}
+        <section className="relative overflow-hidden py-16 text-[#FFF9EA] retro-maroon-poster">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 print-motif-bg opacity-45"
+          />
+          <LotusBlossom className="mx-auto mb-3 h-14 w-24 opacity-90" />
+          <div className="relative mx-auto flex max-w-4xl flex-col items-center gap-6 px-4 text-center sm:px-6">
+            <p className="font-mono text-xs font-bold uppercase tracking-[0.22em] text-[#FFCC32]">
+              11:11 · Make Your Semester Count
             </p>
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Button size="lg" asChild>
+            <h2 className="font-editorial text-3xl font-extrabold leading-tight sm:text-5xl">
+              Be who you want to be — with your semester in{" "}
+              <span className="italic text-[#FFCC32]">sync.</span>
+            </h2>
+            <p className="max-w-xl text-sm leading-relaxed text-[#FFE8EF] sm:text-base">
+              Start organising classes, mastering CS fundamentals, and mapping your career from day
+              one — all in one warm, focused scrapbook workspace.
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Button size="lg" variant="secondary" asChild>
                 <Link to="/signup">
                   Create Free Account
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button variant="outline" size="lg" asChild>
+              <Button
+                size="lg"
+                variant="outline"
+                asChild
+                className="border-[#FFF2CC]/50 bg-transparent text-[#FFF2CC] hover:bg-white/10"
+              >
                 <Link to="/login">Sign In</Link>
               </Button>
             </div>
@@ -630,90 +609,29 @@ export function LandingPage() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-border bg-card/60">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="grid gap-10 md:grid-cols-4">
-            <div className="space-y-3 md:col-span-2">
-              <BrandMark subtitle="Your Student Life Organiser" />
-              <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
-                A calm, modern student platform unifying academics, skill building, career roadmaps,
-                placements, and long-term goals.
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Status: Phase 2 local Auth UI, onboarding, settings &amp; route guards ready;
-                database migrations await Supabase MCP reconnection.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <h3 className="font-display text-sm font-semibold text-foreground">Workspace</h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link to="/dashboard" className="hover:text-foreground transition-colors">
-                    Dashboard
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/academics" className="hover:text-foreground transition-colors">
-                    Academic Hub
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/ai" className="hover:text-foreground transition-colors">
-                    AI Learning Hub
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/journey" className="hover:text-foreground transition-colors">
-                    My Journey
-                  </Link>
-                </li>
-              </ul>
-            </div>
-
-            <div className="space-y-3">
-              <h3 className="font-display text-sm font-semibold text-foreground">Career Suite</h3>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li>
-                  <Link to="/career" className="hover:text-foreground transition-colors">
-                    CareerSync
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/resume" className="hover:text-foreground transition-colors">
-                    Resume Builder
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/interviews" className="hover:text-foreground transition-colors">
-                    Interview Preparation
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/placements" className="hover:text-foreground transition-colors">
-                    Placement Tracker
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-border pt-6 text-xs text-muted-foreground sm:flex-row">
-            <p>
-              &copy; {new Date().getFullYear()} StudySync. Built with React, TypeScript, Tailwind
-              &amp; Supabase.
-            </p>
-            <div className="flex items-center gap-4">
-              <Link to="/resources" className="hover:text-foreground transition-colors">
-                Resources
-              </Link>
-              <Link to="/settings" className="hover:text-foreground transition-colors">
-                Settings
-              </Link>
-            </div>
+      {/* Expressive Footer */}
+      <footer className="border-t border-border bg-card">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-xs text-muted-foreground sm:flex-row sm:px-6 lg:px-8">
+          <BrandMark subtitle="Your Student Life Organiser" />
+          <p className="font-editorial text-sm italic text-[#701C39] dark:text-[#FFCC32]">
+            &ldquo;All izz well — what if it all works out?&rdquo;
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-5 font-medium">
+            <Link to="/resources" className="hover:text-foreground">
+              Study Materials
+            </Link>
+            <Link to="/academics" className="hover:text-foreground">
+              Academic Hub
+            </Link>
+            <Link to="/ai" className="hover:text-foreground">
+              AI Hub
+            </Link>
+            <Link to="/career" className="hover:text-foreground">
+              CareerSync
+            </Link>
           </div>
         </div>
+        <div className="print-band" aria-hidden="true" />
       </footer>
     </div>
   );

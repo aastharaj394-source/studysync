@@ -4,24 +4,29 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-all duration-150 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background cursor-pointer [&_svg]:pointer-events-none [&_svg]:shrink-0 active:translate-y-[1px]",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm hover:opacity-92",
-        lavender: "bg-lavender text-lavender-foreground shadow-sm hover:opacity-92",
-        teal: "bg-teal text-teal-foreground shadow-sm hover:opacity-92",
-        secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        outline: "border border-border bg-card text-foreground hover:bg-muted",
-        ghost: "text-foreground hover:bg-muted",
-        destructive: "bg-destructive text-destructive-foreground shadow-sm hover:opacity-92",
+        default:
+          "bg-primary text-primary-foreground shadow-[2px_2px_0_rgba(112,28,57,0.4)] hover:opacity-92",
+        navy: "bg-[#701C39] text-[#FFF9EA] shadow-[2px_2px_0_#25216B] hover:bg-[#55142B]",
+        lavender:
+          "bg-lavender-soft text-lavender-foreground border border-lavender/30 hover:bg-lavender-soft/80",
+        teal: "bg-teal-soft text-teal-foreground border border-teal/30 hover:bg-teal-soft/80",
+        secondary:
+          "bg-[#FFCC32] text-[#25216B] border border-[#25216B]/20 shadow-[2px_2px_0_#25216B] hover:bg-[#FFD85E]",
+        outline:
+          "border border-border-strong bg-card text-foreground shadow-[0_1px_0_rgba(37,33,107,0.08)] hover:bg-muted/80 hover:border-foreground/40",
+        ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
+        destructive: "bg-destructive text-destructive-foreground shadow-xs hover:opacity-92",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-8.5 rounded-md px-3 text-xs",
-        lg: "h-11 rounded-xl px-6 text-base",
-        icon: "h-9 w-9",
+        sm: "h-8.5 rounded-lg px-3 text-xs font-semibold",
+        lg: "h-12 rounded-xl px-6 text-[15px] font-bold",
+        icon: "h-9 w-9 rounded-lg",
       },
     },
     defaultVariants: {

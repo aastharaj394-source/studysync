@@ -218,5 +218,7 @@ export const APP_NAV_ITEMS: readonly AppNavItem[] = [
 export const NAV_GROUPS: readonly NavGroup[] = ["Workspace", "Career Suite", "Growth & System"];
 
 export function findNavItemByPath(pathname: string): AppNavItem | undefined {
-  return APP_NAV_ITEMS.find((item) => item.path === pathname);
+  return APP_NAV_ITEMS.find(
+    (item) => pathname === item.path || pathname.startsWith(`${item.path}/`),
+  );
 }

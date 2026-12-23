@@ -26,6 +26,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { LAST_QUOTE_STORAGE_KEY } from "@/data/quotes";
 import { updateUserPassword } from "@/features/auth/auth-service";
 import { useAuth } from "@/features/auth/use-auth";
@@ -34,6 +35,7 @@ import {
   getFriendlyAuthError,
   type ChangePasswordInput,
 } from "@/features/auth/validation";
+import { clearOnboardingSkipped } from "@/features/onboarding/skip-state";
 import { saveStudentProfile } from "@/features/onboarding/profile-service";
 import {
   ACADEMIC_YEARS,
@@ -42,6 +44,7 @@ import {
   studentProfileFormSchema,
   toProfileFormValues,
   type FocusArea,
+  type StudentProfile,
   type StudentProfileFormInput,
 } from "@/features/onboarding/types";
 import { useTheme } from "@/hooks/use-theme";
@@ -59,40 +62,20 @@ function getSupabaseHost(): string | null {
   }
 }
 
-export function SettingsPage() {
-  const { theme, resolvedTheme } = useTheme();
-  const { user, emailVerified, profile, profileStatus, profileError, setProfile, signOut } =
-    useAuth();
-  const navigate = useNavigate();
-  const supabaseReady = isSupabaseConfigured();
-  const supabaseHost = getSupabaseHost();
+const SELECT_CLASS_NAME =
+  "flex h-10 w-full rounded-xl border border-input bg-card px-3.5 py-2 text-sm text-foreground shadow-[0_1px_2px_rgba(17,27,53,0.03)] transition-colors hover:border-border-strong focus-visible:border-primary focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/20 disabled:cursor-not-allowed disabled:opacity-50";
 
-  const metadataName =
-    typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "";
+interface ProfileEditorFormProps {
+  userId: string | null;
+  initialValues: StudentProfileFormInput;
+  onSaved: (profile: StudentProfile) => void;
+}
 
-  const [profileForm, setProfileForm] = useState<StudentProfileFormInput>(() =>
-    toProfileFormValues(profile, metadataName),
-  );
+function ProfileEditorForm({ userId, initialValues, onSaved }: ProfileEditorFormProps) {
+  const [profileForm, setProfileForm] = useState<StudentProfileFormInput>(initialValues);
   const [profileFieldErrors, setProfileFieldErrors] = useState<ProfileFieldErrors>({});
   const [profileSubmitError, setProfileSubmitError] = useState<string | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
-
-  const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [signingOut, setSigningOut] = useState(false);
-
-  const {
-    register,
-    handleSubmit,
-    reset: resetPasswordForm,
-    formState: { errors: passwordErrors, isSubmitting: updatingPassword },
-  } = useForm<ChangePasswordInput>({
-    resolver: zodResolver(changePasswordSchema),
-    defaultValues: {
-      currentPassword: "",
-      newPassword: "",
-      confirmPassword: "",
-    },
-  });
 
   function updateProfileField<K extends keyof StudentProfileFormInput>(
     key: K,
@@ -115,10 +98,16 @@ export function SettingsPage() {
         : [...prev.focusAreas, area];
       return { ...prev, focusAreas: next };
     });
+    setProfileFieldErrors((prev) => {
+      if (!prev.focusAreas) return prev;
+      const next = { ...prev };
+      delete next.focusAreas;
+      return next;
+    });
   }
 
   async function handleSaveProfile() {
-    if (!user?.id) {
+    if (!userId) {
       setProfileSubmitError("Sign in to save your student profile.");
       return;
     }
@@ -139,10 +128,11 @@ export function SettingsPage() {
     setSavingProfile(true);
     setProfileSubmitError(null);
     try {
-      const saved = await saveStudentProfile(user.id, parsed.data, {
+      const saved = await saveStudentProfile(userId, parsed.data, {
         onboardingCompleted: true,
       });
-      setProfile(saved);
+      clearOnboardingSkipped(userId);
+      onSaved(saved);
       toast.success("Profile updated");
     } catch (error) {
       setProfileSubmitError(
@@ -152,6 +142,322 @@ export function SettingsPage() {
       setSavingProfile(false);
     }
   }
+
+  return (
+    <div className="space-y-5">
+      {profileSubmitError && (
+        <Alert variant="destructive">
+          <AlertCircle />
+          <p className="text-xs sm:text-sm">{profileSubmitError}</p>
+        </Alert>
+      )}
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label htmlFor="settings-full-name">Full name</Label>
+          <Input
+            id="settings-full-name"
+            value={profileForm.fullName}
+            onChange={(event) => updateProfileField("fullName", event.target.value)}
+            placeholder="Aarav Sharma"
+            aria-invalid={Boolean(profileFieldErrors.fullName)}
+            aria-describedby={profileFieldErrors.fullName ? "settings-full-name-error" : undefined}
+          />
+          {profileFieldErrors.fullName && (
+            <p
+              id="settings-full-name-error"
+              role="alert"
+              className="text-xs font-medium text-destructive"
+            >
+              {profileFieldErrors.fullName}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="settings-institution">University or college</Label>
+          <Input
+            id="settings-institution"
+            value={profileForm.institution}
+            onChange={(event) => updateProfileField("institution", event.target.value)}
+            placeholder="National Institute of Technology"
+            aria-invalid={Boolean(profileFieldErrors.institution)}
+            aria-describedby={
+              profileFieldErrors.institution ? "settings-institution-error" : undefined
+            }
+          />
+          {profileFieldErrors.institution && (
+            <p
+              id="settings-institution-error"
+              role="alert"
+              className="text-xs font-medium text-destructive"
+            >
+              {profileFieldErrors.institution}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="settings-degree">Degree / Program</Label>
+          <Input
+            id="settings-degree"
+            value={profileForm.degreeProgram}
+            onChange={(event) => updateProfileField("degreeProgram", event.target.value)}
+            placeholder="B.Tech"
+            aria-invalid={Boolean(profileFieldErrors.degreeProgram)}
+            aria-describedby={
+              profileFieldErrors.degreeProgram ? "settings-degree-error" : undefined
+            }
+          />
+          {profileFieldErrors.degreeProgram && (
+            <p
+              id="settings-degree-error"
+              role="alert"
+              className="text-xs font-medium text-destructive"
+            >
+              {profileFieldErrors.degreeProgram}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="settings-major">Major / Branch</Label>
+          <Input
+            id="settings-major"
+            value={profileForm.major}
+            onChange={(event) => updateProfileField("major", event.target.value)}
+            placeholder="Computer Science"
+            aria-invalid={Boolean(profileFieldErrors.major)}
+            aria-describedby={profileFieldErrors.major ? "settings-major-error" : undefined}
+          />
+          {profileFieldErrors.major && (
+            <p
+              id="settings-major-error"
+              role="alert"
+              className="text-xs font-medium text-destructive"
+            >
+              {profileFieldErrors.major}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="settings-year">Academic year</Label>
+          <select
+            id="settings-year"
+            value={profileForm.academicYear}
+            onChange={(event) =>
+              updateProfileField(
+                "academicYear",
+                event.target.value as StudentProfileFormInput["academicYear"],
+              )
+            }
+            className={SELECT_CLASS_NAME}
+          >
+            {ACADEMIC_YEARS.map((item) => (
+              <option key={item.value} value={item.value}>
+                {item.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="settings-grading">Grading scale</Label>
+          <select
+            id="settings-grading"
+            value={profileForm.gradingScale}
+            onChange={(event) =>
+              updateProfileField(
+                "gradingScale",
+                event.target.value as StudentProfileFormInput["gradingScale"],
+              )
+            }
+            className={SELECT_CLASS_NAME}
+          >
+            {GRADING_SCALES.map((scale) => (
+              <option key={scale.value} value={scale.value}>
+                {scale.label}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="settings-semester">Current semester</Label>
+          <Input
+            id="settings-semester"
+            type="number"
+            min={1}
+            max={12}
+            value={profileForm.currentSemester}
+            onChange={(event) => updateProfileField("currentSemester", Number(event.target.value))}
+            aria-invalid={Boolean(profileFieldErrors.currentSemester)}
+            aria-describedby={
+              profileFieldErrors.currentSemester ? "settings-semester-error" : undefined
+            }
+          />
+          {profileFieldErrors.currentSemester && (
+            <p
+              id="settings-semester-error"
+              role="alert"
+              className="text-xs font-medium text-destructive"
+            >
+              {profileFieldErrors.currentSemester}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="settings-grad-year">Graduation year</Label>
+          <Input
+            id="settings-grad-year"
+            type="number"
+            value={profileForm.graduationYear}
+            onChange={(event) => updateProfileField("graduationYear", Number(event.target.value))}
+            aria-invalid={Boolean(profileFieldErrors.graduationYear)}
+            aria-describedby={
+              profileFieldErrors.graduationYear ? "settings-grad-year-error" : undefined
+            }
+          />
+          {profileFieldErrors.graduationYear && (
+            <p
+              id="settings-grad-year-error"
+              role="alert"
+              className="text-xs font-medium text-destructive"
+            >
+              {profileFieldErrors.graduationYear}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="settings-role">Target career role</Label>
+          <Input
+            id="settings-role"
+            value={profileForm.targetRole}
+            onChange={(event) => updateProfileField("targetRole", event.target.value)}
+            placeholder="Software Engineer"
+            aria-invalid={Boolean(profileFieldErrors.targetRole)}
+            aria-describedby={profileFieldErrors.targetRole ? "settings-role-error" : undefined}
+          />
+          {profileFieldErrors.targetRole && (
+            <p
+              id="settings-role-error"
+              role="alert"
+              className="text-xs font-medium text-destructive"
+            >
+              {profileFieldErrors.targetRole}
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="settings-study-hours">Weekly study goal (hours)</Label>
+          <Input
+            id="settings-study-hours"
+            type="number"
+            min={1}
+            max={80}
+            value={profileForm.weeklyStudyGoalHours}
+            onChange={(event) =>
+              updateProfileField("weeklyStudyGoalHours", Number(event.target.value))
+            }
+            aria-invalid={Boolean(profileFieldErrors.weeklyStudyGoalHours)}
+            aria-describedby={
+              profileFieldErrors.weeklyStudyGoalHours ? "settings-study-hours-error" : undefined
+            }
+          />
+          {profileFieldErrors.weeklyStudyGoalHours && (
+            <p
+              id="settings-study-hours-error"
+              role="alert"
+              className="text-xs font-medium text-destructive"
+            >
+              {profileFieldErrors.weeklyStudyGoalHours}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <Label>Focus areas</Label>
+        <div className="flex flex-wrap gap-2">
+          {FOCUS_AREAS.map((area) => {
+            const active = profileForm.focusAreas.includes(area.value);
+            return (
+              <button
+                key={area.value}
+                type="button"
+                aria-pressed={active}
+                onClick={() => toggleFocusArea(area.value)}
+                className={cn(
+                  "rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                  active
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border bg-background text-foreground hover:bg-muted",
+                )}
+              >
+                {area.label}
+              </button>
+            );
+          })}
+        </div>
+        {profileFieldErrors.focusAreas && (
+          <p role="alert" className="text-xs font-medium text-destructive">
+            {profileFieldErrors.focusAreas}
+          </p>
+        )}
+      </div>
+
+      <div className="flex justify-end">
+        <Button
+          type="button"
+          disabled={!userId || savingProfile}
+          onClick={() => void handleSaveProfile()}
+        >
+          {savingProfile ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Save className="h-4 w-4" />
+          )}
+          {savingProfile ? "Saving..." : "Save profile"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function SettingsPage() {
+  const { theme, resolvedTheme } = useTheme();
+  const { user, emailVerified, profile, profileStatus, profileError, setProfile, signOut } =
+    useAuth();
+  const navigate = useNavigate();
+  const supabaseReady = isSupabaseConfigured();
+  const supabaseHost = getSupabaseHost();
+
+  const metadataName =
+    typeof user?.user_metadata?.full_name === "string" ? user.user_metadata.full_name : "";
+  const profileKey = profile
+    ? `${profile.id}:${profile.updated_at ?? ""}`
+    : `empty:${user?.id ?? "guest"}`;
+
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    reset: resetPasswordForm,
+    formState: { errors: passwordErrors, isSubmitting: updatingPassword },
+  } = useForm<ChangePasswordInput>({
+    resolver: zodResolver(changePasswordSchema),
+    defaultValues: {
+      currentPassword: "",
+      newPassword: "",
+      confirmPassword: "",
+    },
+  });
 
   async function handleChangePassword(values: ChangePasswordInput) {
     setPasswordError(null);
@@ -213,7 +519,34 @@ export function SettingsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
-            <ThemeToggle />
+            <ThemeToggle variant="full" />
+            <div className="grid grid-cols-2 gap-2.5">
+              {[
+                { name: "Midnight Navy", hex: "#111B35", className: "bg-brand-navy" },
+                { name: "Royal Indigo", hex: "#5267E8", className: "bg-brand-indigo" },
+                {
+                  name: "Soft Lavender",
+                  hex: "#E9E5FF",
+                  className: "bg-brand-lavender border border-border",
+                },
+                {
+                  name: "Soft Teal",
+                  hex: "#DDF4EE",
+                  className: "bg-brand-teal border border-border",
+                },
+              ].map((swatch) => (
+                <div
+                  key={swatch.name}
+                  className="flex items-center gap-2.5 rounded-xl border border-border bg-muted/35 p-2.5"
+                >
+                  <span className={`h-7 w-7 shrink-0 rounded-lg ${swatch.className}`} />
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold text-foreground">{swatch.name}</p>
+                    <p className="font-mono text-[11px] text-muted-foreground">{swatch.hex}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/60 p-4">
               <div>
                 <p className="text-sm font-medium text-foreground">Motivational Quote History</p>
@@ -272,7 +605,7 @@ export function SettingsPage() {
                   {profileStatus === "ready"
                     ? "Connected to public.profiles."
                     : profileStatus === "missing_schema"
-                      ? "Pending remote migration — reconnect Supabase MCP to apply Phase 2 SQL."
+                      ? "Pending remote migration — apply the Phase 2 profiles SQL to your Supabase project."
                       : (profileError ?? "Not loaded yet.")}
                 </p>
               </div>
@@ -316,206 +649,30 @@ export function SettingsPage() {
                 <Database />
                 <p className="text-xs sm:text-sm">
                   {profileError ??
-                    "The profiles table has not been migrated yet. Changes cannot be persisted until Supabase MCP is reconnected."}
+                    "The profiles table has not been migrated yet. Apply the Phase 2 migration before persisting profile edits."}
                 </p>
               </Alert>
             )}
 
-            {profileSubmitError && (
-              <Alert variant="destructive">
-                <AlertCircle />
-                <p className="text-xs sm:text-sm">{profileSubmitError}</p>
-              </Alert>
-            )}
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-full-name">Full name</Label>
-                <Input
-                  id="settings-full-name"
-                  value={profileForm.fullName}
-                  onChange={(event) => updateProfileField("fullName", event.target.value)}
-                  placeholder="Aarav Sharma"
-                />
-                {profileFieldErrors.fullName && (
-                  <p className="text-xs font-medium text-destructive">
-                    {profileFieldErrors.fullName}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-institution">University or college</Label>
-                <Input
-                  id="settings-institution"
-                  value={profileForm.institution}
-                  onChange={(event) => updateProfileField("institution", event.target.value)}
-                  placeholder="National Institute of Technology"
-                />
-                {profileFieldErrors.institution && (
-                  <p className="text-xs font-medium text-destructive">
-                    {profileFieldErrors.institution}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-degree">Degree / Program</Label>
-                <Input
-                  id="settings-degree"
-                  value={profileForm.degreeProgram}
-                  onChange={(event) => updateProfileField("degreeProgram", event.target.value)}
-                  placeholder="B.Tech"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-major">Major / Branch</Label>
-                <Input
-                  id="settings-major"
-                  value={profileForm.major}
-                  onChange={(event) => updateProfileField("major", event.target.value)}
-                  placeholder="Computer Science"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-year">Academic year</Label>
-                <select
-                  id="settings-year"
-                  value={profileForm.academicYear}
-                  onChange={(event) =>
-                    updateProfileField(
-                      "academicYear",
-                      event.target.value as StudentProfileFormInput["academicYear"],
-                    )
-                  }
-                  className="flex h-10 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {ACADEMIC_YEARS.map((item) => (
-                    <option key={item.value} value={item.value}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-grading">Grading scale</Label>
-                <select
-                  id="settings-grading"
-                  value={profileForm.gradingScale}
-                  onChange={(event) =>
-                    updateProfileField(
-                      "gradingScale",
-                      event.target.value as StudentProfileFormInput["gradingScale"],
-                    )
-                  }
-                  className="flex h-10 w-full rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  {GRADING_SCALES.map((scale) => (
-                    <option key={scale.value} value={scale.value}>
-                      {scale.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-semester">Current semester</Label>
-                <Input
-                  id="settings-semester"
-                  type="number"
-                  min={1}
-                  max={12}
-                  value={profileForm.currentSemester}
-                  onChange={(event) =>
-                    updateProfileField("currentSemester", Number(event.target.value))
-                  }
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-grad-year">Graduation year</Label>
-                <Input
-                  id="settings-grad-year"
-                  type="number"
-                  value={profileForm.graduationYear}
-                  onChange={(event) =>
-                    updateProfileField("graduationYear", Number(event.target.value))
-                  }
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-role">Target career role</Label>
-                <Input
-                  id="settings-role"
-                  value={profileForm.targetRole}
-                  onChange={(event) => updateProfileField("targetRole", event.target.value)}
-                  placeholder="Software Engineer"
-                />
-                {profileFieldErrors.targetRole && (
-                  <p className="text-xs font-medium text-destructive">
-                    {profileFieldErrors.targetRole}
-                  </p>
-                )}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="settings-study-hours">Weekly study goal (hours)</Label>
-                <Input
-                  id="settings-study-hours"
-                  type="number"
-                  min={1}
-                  max={80}
-                  value={profileForm.weeklyStudyGoalHours}
-                  onChange={(event) =>
-                    updateProfileField("weeklyStudyGoalHours", Number(event.target.value))
-                  }
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label>Focus areas</Label>
-              <div className="flex flex-wrap gap-2">
-                {FOCUS_AREAS.map((area) => {
-                  const active = profileForm.focusAreas.includes(area.value);
-                  return (
-                    <button
-                      key={area.value}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => toggleFocusArea(area.value)}
-                      className={cn(
-                        "rounded-xl border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer",
-                        active
-                          ? "border-primary bg-primary text-primary-foreground"
-                          : "border-border bg-background text-foreground hover:bg-muted",
-                      )}
-                    >
-                      {area.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="flex justify-end">
-              <Button
-                type="button"
-                disabled={!user || savingProfile}
-                onClick={() => void handleSaveProfile()}
+            {profileStatus === "loading" ? (
+              <div
+                className="grid gap-4 sm:grid-cols-2"
+                aria-busy="true"
+                aria-label="Loading profile"
               >
-                {savingProfile ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Save className="h-4 w-4" />
-                )}
-                {savingProfile ? "Saving..." : "Save profile"}
-              </Button>
-            </div>
+                <Skeleton className="h-16 rounded-xl" />
+                <Skeleton className="h-16 rounded-xl" />
+                <Skeleton className="h-16 rounded-xl" />
+                <Skeleton className="h-16 rounded-xl" />
+              </div>
+            ) : (
+              <ProfileEditorForm
+                key={profileKey}
+                userId={user?.id ?? null}
+                initialValues={toProfileFormValues(profile, metadataName)}
+                onSaved={setProfile}
+              />
+            )}
           </CardContent>
         </Card>
 
@@ -565,7 +722,7 @@ export function SettingsPage() {
                 </div>
               </div>
             ) : (
-              <div className="grid gap-6 lg:grid-cols-12">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
                 <div className="space-y-3 lg:col-span-5">
                   <div className="rounded-xl border border-border bg-background/60 p-4 space-y-2">
                     <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">

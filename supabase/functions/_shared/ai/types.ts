@@ -12,10 +12,13 @@
 export type AIProviderId = "gemini" | "openai" | "anthropic" | "custom";
 
 export type AIFeatureKey =
+  | "study_assistant"
   | "study_plan"
   | "skill_gap_analysis"
   | "notes_to_quiz"
   | "study_dna"
+  | "academic_risk"
+  | "learning_recommendations"
   | "resume_ats_review"
   | "interview_feedback"
   | "journey_coaching";

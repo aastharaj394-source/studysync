@@ -8,15 +8,22 @@ const THEME_OPTIONS: ReadonlyArray<{ value: Theme; label: string; icon: typeof S
   { value: "system", label: "System", icon: Monitor },
 ];
 
-export function ThemeToggle({ className }: { className?: string }) {
+interface ThemeToggleProps {
+  className?: string;
+  variant?: "compact" | "full";
+}
+
+export function ThemeToggle({ className, variant = "compact" }: ThemeToggleProps) {
   const { theme, setTheme } = useTheme();
+  const isCompact = variant === "compact";
 
   return (
     <div
       role="radiogroup"
       aria-label="Color theme"
       className={cn(
-        "inline-flex items-center rounded-xl border border-border bg-card p-1 shadow-xs",
+        "inline-flex items-center rounded-xl border border-border bg-muted/65 p-0.5",
+        !isCompact && "p-1 bg-card shadow-[0_1px_2px_rgba(17,27,53,0.03)]",
         className,
       )}
     >
@@ -29,16 +36,18 @@ export function ThemeToggle({ className }: { className?: string }) {
             role="radio"
             aria-checked={active}
             aria-label={`Switch to ${label} theme`}
+            title={`${label} theme`}
             onClick={() => setTheme(value)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "inline-flex items-center justify-center gap-1.5 rounded-[10px] font-medium transition-all duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              isCompact ? "h-8 w-8" : "px-3 py-1.5 text-xs",
               active
-                ? "bg-primary text-primary-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground hover:bg-muted",
+                ? "bg-card text-foreground shadow-[0_1px_3px_rgba(17,27,53,0.12)]"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             <Icon className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{label}</span>
+            {!isCompact && <span>{label}</span>}
           </button>
         );
       })}

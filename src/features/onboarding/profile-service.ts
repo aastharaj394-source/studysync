@@ -1,3 +1,4 @@
+import type { TablesInsert } from "@/types/database.types";
 import { getSupabaseClient } from "@/lib/supabase";
 import {
   studentProfileRowSchema,
@@ -15,7 +16,7 @@ export interface FetchProfileResult {
 export class MissingProfilesSchemaError extends Error {
   constructor() {
     super(
-      "The Supabase `profiles` table has not been migrated yet. Reconnect Supabase MCP to project clmthflfsgtvvktsiafp to apply Phase 2 migrations before saving profile data.",
+      "The Supabase `profiles` table has not been migrated yet. Apply the Phase 2 profiles migration to your Supabase project before saving profile data.",
     );
     this.name = "MissingProfilesSchemaError";
   }
@@ -40,44 +41,12 @@ function isMissingTableError(error: PostgrestErrorLike | null | undefined): bool
   );
 }
 
-/**
- * Queries the `profiles` table planned for the Phase 2 migration.
- * Untyped table access is intentionally isolated here until `database.types.ts`
- * is generated from the live Supabase schema.
- *
- * StudySync never fabricates profile records when the schema is absent.
- */
-function getProfilesTable() {
-  const supabase = getSupabaseClient();
-  if (!supabase) {
-    return null;
-  }
-  const untyped = supabase as unknown as {
-    from: (table: string) => {
-      select: (columns: string) => {
-        eq: (
-          column: string,
-          value: string,
-        ) => {
-          maybeSingle: () => Promise<{ data: unknown; error: PostgrestErrorLike | null }>;
-        };
-      };
-      upsert: (
-        values: Record<string, unknown>,
-        options: { onConflict: string },
-      ) => {
-        select: () => {
-          single: () => Promise<{ data: unknown; error: PostgrestErrorLike | null }>;
-        };
-      };
-    };
-  };
-  return untyped.from("profiles");
-}
+const PROFILE_SELECT_COLUMNS =
+  "id, full_name, institution, degree_program, major, academic_year, current_semester, graduation_year, grading_scale, target_role, focus_areas, weekly_study_goal_hours, onboarding_completed, updated_at";
 
 export async function fetchStudentProfile(userId: string): Promise<FetchProfileResult> {
-  const table = getProfilesTable();
-  if (!table) {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
     return {
       status: "missing_schema",
       profile: null,
@@ -86,10 +55,9 @@ export async function fetchStudentProfile(userId: string): Promise<FetchProfileR
   }
 
   try {
-    const { data, error } = await table
-      .select(
-        "id, full_name, institution, degree_program, major, academic_year, current_semester, graduation_year, grading_scale, target_role, focus_areas, weekly_study_goal_hours, onboarding_completed, updated_at",
-      )
+    const { data, error } = await supabase
+      .from("profiles")
+      .select(PROFILE_SELECT_COLUMNS)
       .eq("id", userId)
       .maybeSingle();
 
@@ -136,14 +104,14 @@ export async function saveStudentProfile(
   input: StudentProfileFormInput,
   options: { onboardingCompleted: boolean },
 ): Promise<StudentProfile> {
-  const table = getProfilesTable();
-  if (!table) {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
     throw new Error(
       "Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to save your profile.",
     );
   }
 
-  const payload = {
+  const payload: TablesInsert<"profiles"> = {
     id: userId,
     full_name: input.fullName.trim(),
     institution: input.institution.trim(),
@@ -159,7 +127,11 @@ export async function saveStudentProfile(
     onboarding_completed: options.onboardingCompleted,
   };
 
-  const { data, error } = await table.upsert(payload, { onConflict: "id" }).select().single();
+  const { data, error } = await supabase
+    .from("profiles")
+    .upsert(payload, { onConflict: "id" })
+    .select(PROFILE_SELECT_COLUMNS)
+    .single();
 
   if (error) {
     if (isMissingTableError(error)) {

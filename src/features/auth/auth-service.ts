@@ -1,4 +1,4 @@
-import type { Session, User } from "@supabase/supabase-js";
+import type { Session, User, UserAttributes } from "@supabase/supabase-js";
 import { requireSupabaseClient } from "@/lib/supabase";
 import { getAuthRedirectUrl } from "@/features/auth/validation";
 
@@ -73,8 +73,8 @@ export async function requestPasswordResetEmail(email: string) {
 
 export async function updateUserPassword(input: { password: string; currentPassword?: string }) {
   const supabase = requireSupabaseClient();
-  const payload = input.currentPassword
-    ? { password: input.password, currentPassword: input.currentPassword }
+  const payload: UserAttributes = input.currentPassword
+    ? { password: input.password, current_password: input.currentPassword }
     : { password: input.password };
   const { data, error } = await supabase.auth.updateUser(payload);
   if (error) {

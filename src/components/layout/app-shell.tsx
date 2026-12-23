@@ -11,7 +11,6 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Search,
-  ShieldAlert,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -49,6 +48,7 @@ export function AppShell() {
   const [mobileOpenPath, setMobileOpenPath] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchFocusedPath, setSearchFocusedPath] = useState<string | null>(null);
+  const [activeSearchIndex, setActiveSearchIndex] = useState(0);
   const [notificationsOpenPath, setNotificationsOpenPath] = useState<string | null>(null);
   const [profileOpenPath, setProfileOpenPath] = useState<string | null>(null);
 
@@ -141,9 +141,17 @@ export function AppShell() {
 
   function handleSearchSelect(path: string) {
     setSearchQuery("");
+    setActiveSearchIndex(0);
     setSearchFocusedPath(null);
     navigate(path);
   }
+
+  const safeActiveIndex =
+    filteredModules.length > 0 ? Math.min(activeSearchIndex, filteredModules.length - 1) : -1;
+  const activeOptionId =
+    searchFocused && safeActiveIndex >= 0 && filteredModules[safeActiveIndex]
+      ? `module-search-option-${filteredModules[safeActiveIndex].id}`
+      : undefined;
 
   function renderNavList(isCompact: boolean, onItemClick?: () => void) {
     return (
@@ -170,24 +178,19 @@ export function AppShell() {
                         "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         isCompact && "justify-center px-2",
                         isActive
-                          ? "bg-primary/10 text-primary dark:bg-primary/18 dark:text-foreground"
+                          ? "bg-[#701C39] text-[#FFF2CC] shadow-[2px_2px_0_#25216B] dark:bg-[#FFCC32] dark:text-[#25216B] dark:shadow-[2px_2px_0_#E72B78]"
                           : "text-muted-foreground hover:bg-muted hover:text-foreground",
                       )
                     }
                   >
                     {({ isActive }) => (
                       <>
-                        {isActive && (
-                          <span
-                            aria-hidden="true"
-                            className="absolute left-0 top-1/2 h-5 w-1 -translate-y-1/2 rounded-r-full bg-primary"
-                          />
-                        )}
+                        {isActive && <span aria-hidden="true" className="sr-only" />}
                         <Icon
                           className={cn(
                             "h-[18px] w-[18px] shrink-0 transition-colors",
                             isActive
-                              ? "text-primary"
+                              ? "text-[#FFCC32] dark:text-[#25216B]"
                               : "text-muted-foreground group-hover:text-foreground",
                           )}
                         />
@@ -222,55 +225,46 @@ export function AppShell() {
       <aside
         aria-label="Workspace sidebar"
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card/95 backdrop-blur-sm transition-[width] duration-200 ease-out lg:flex",
-          collapsed ? "w-[76px]" : "w-64",
+          "sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card transition-[width] duration-200 ease-out lg:flex",
+          collapsed ? "w-[74px]" : "w-64",
         )}
       >
         <div
           className={cn(
-            "flex h-16 shrink-0 items-center border-b border-border px-4",
+            "flex h-[60px] shrink-0 items-center border-b border-border/80 px-4",
             collapsed ? "justify-center px-2" : "justify-between",
           )}
         >
           <Link
             to="/"
-            className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-lg"
+            className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            <BrandMark
-              showWordmark={!collapsed}
-              subtitle={collapsed ? undefined : "Preview Shell"}
-            />
+            <BrandMark showWordmark={!collapsed} />
           </Link>
         </div>
 
         {renderNavList(collapsed)}
 
-        <div className="shrink-0 border-t border-border p-3 space-y-2">
+        <div className="shrink-0 border-t border-border/80 p-3 space-y-1.5">
           {!collapsed && (
-            <div className="rounded-xl border border-dashed border-border bg-muted/45 p-3 text-xs text-muted-foreground">
-              <div className="flex items-center gap-1.5 font-semibold text-foreground">
-                <ShieldAlert className="h-3.5 w-3.5 text-warning" />
-                {profileStatus === "missing_schema" ? "Phase 2 Setup Pending" : "Phase 2 Workspace"}
-              </div>
-              <p className="mt-1 leading-relaxed">
-                {profileStatus === "missing_schema"
-                  ? "Auth UI is ready. Reconnect Supabase MCP to apply database migrations."
-                  : "Email/password auth, onboarding, and settings are connected."}
-              </p>
-            </div>
+            <p className="px-2.5 pb-1 text-[11px] leading-snug text-muted-foreground/85">
+              {profileStatus === "missing_schema"
+                ? "Auth UI ready · Profiles migration pending"
+                : "StudySync Workspace · v0.1.0"}
+            </p>
           )}
           <Button
             variant="ghost"
             size={collapsed ? "icon" : "sm"}
             className={cn(
-              "w-full",
-              collapsed ? "mx-auto flex" : "justify-start text-muted-foreground",
+              "w-full text-muted-foreground",
+              collapsed ? "mx-auto flex" : "justify-start",
             )}
             asChild
           >
             <Link to="/" aria-label="Back to landing page">
               <ArrowLeft className="h-4 w-4" />
-              {!collapsed && <span>Back to Landing Page</span>}
+              {!collapsed && <span>Back to Home</span>}
             </Link>
           </Button>
         </div>
@@ -318,9 +312,10 @@ export function AppShell() {
       )}
 
       {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col retro-paper-grain">
         {/* Top Navigation Bar */}
-        <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border/85 bg-background/85 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+        <div className="h-[3px] shrink-0 print-band" aria-hidden="true" />
+        <header className="sticky top-0 z-30 flex h-[60px] shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-background/88 px-4 backdrop-blur-md sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-3">
             {/* Mobile Menu Button */}
             <Button
@@ -371,23 +366,55 @@ export function AppShell() {
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 type="search"
+                role="combobox"
+                aria-expanded={searchFocused}
+                aria-autocomplete="list"
+                aria-controls="module-search-listbox"
+                aria-activedescendant={activeOptionId}
                 value={searchQuery}
-                onFocus={() => setSearchFocusedPath(location.pathname)}
-                onChange={(event) => setSearchQuery(event.target.value)}
+                onFocus={() => {
+                  setSearchFocusedPath(location.pathname);
+                  setActiveSearchIndex(0);
+                }}
+                onChange={(event) => {
+                  setSearchQuery(event.target.value);
+                  setSearchFocusedPath(location.pathname);
+                  setActiveSearchIndex(0);
+                }}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" && filteredModules[0]) {
-                    handleSearchSelect(filteredModules[0].path);
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    setSearchFocusedPath(location.pathname);
+                    setActiveSearchIndex((prev) =>
+                      filteredModules.length > 0 ? (prev + 1) % filteredModules.length : 0,
+                    );
+                  } else if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    setSearchFocusedPath(location.pathname);
+                    setActiveSearchIndex((prev) =>
+                      filteredModules.length > 0
+                        ? (prev - 1 + filteredModules.length) % filteredModules.length
+                        : 0,
+                    );
+                  } else if (event.key === "Enter" && filteredModules[safeActiveIndex]) {
+                    event.preventDefault();
+                    handleSearchSelect(filteredModules[safeActiveIndex].path);
+                  } else if (event.key === "Escape") {
+                    setSearchFocusedPath(null);
                   }
                 }}
                 placeholder="Search modules..."
+                id="workspace-module-search"
+                name="workspace-module-search"
                 aria-label="Search modules"
                 className="h-9 w-52 pl-9 lg:w-64"
               />
               {searchFocused && (
                 <div
+                  id="module-search-listbox"
                   role="listbox"
                   aria-label="Module search results"
-                  className="absolute right-0 top-11 z-40 w-72 overflow-hidden rounded-2xl border border-border bg-popover p-2 shadow-xl"
+                  className="absolute right-0 top-11 z-40 w-72 overflow-hidden rounded-2xl border border-border bg-popover p-1.5 studysync-floating-surface"
                 >
                   <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                     Jump to module
@@ -398,14 +425,22 @@ export function AppShell() {
                     </p>
                   ) : (
                     <div className="max-h-64 space-y-0.5 overflow-y-auto">
-                      {filteredModules.map((mod) => {
+                      {filteredModules.map((mod, idx) => {
                         const Icon = mod.icon;
+                        const isSelected = idx === safeActiveIndex;
                         return (
                           <button
                             key={mod.id}
+                            id={`module-search-option-${mod.id}`}
+                            role="option"
+                            aria-selected={isSelected}
                             type="button"
+                            onMouseEnter={() => setActiveSearchIndex(idx)}
                             onClick={() => handleSearchSelect(mod.path)}
-                            className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm transition-colors hover:bg-muted cursor-pointer"
+                            className={cn(
+                              "flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left text-sm transition-colors cursor-pointer",
+                              isSelected ? "bg-muted text-foreground" : "hover:bg-muted",
+                            )}
                           >
                             <Icon className="h-4 w-4 shrink-0 text-primary" />
                             <div className="min-w-0 flex-1">
@@ -424,7 +459,7 @@ export function AppShell() {
             </div>
 
             {/* Theme Toggle */}
-            <ThemeToggle className="hidden sm:inline-flex" />
+            <ThemeToggle variant="compact" className="hidden sm:inline-flex" />
 
             {/* Notifications */}
             <div ref={notificationsRef} className="relative">
@@ -442,26 +477,22 @@ export function AppShell() {
                 className="relative"
               >
                 <Bell className="h-4 w-4" />
-                <span
-                  aria-hidden="true"
-                  className="absolute right-2 top-2 h-2 w-2 rounded-full bg-teal"
-                />
               </Button>
               {notificationsOpen && (
-                <div className="absolute right-0 top-12 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-popover p-4 shadow-xl">
+                <div className="absolute right-0 top-11 z-40 w-80 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-popover p-4 studysync-floating-surface">
                   <div className="flex items-center justify-between">
                     <h3 className="font-display text-sm font-semibold text-foreground">
                       Notifications
                     </h3>
-                    <Badge variant="outline">Preview</Badge>
+                    <Badge variant="outline">None</Badge>
                   </div>
                   <Separator className="my-3" />
                   <div className="space-y-3 text-xs">
-                    <div className="rounded-xl border border-border bg-background/60 p-3">
-                      <p className="font-medium text-foreground">Phase 1 Shell Active</p>
-                      <p className="mt-0.5 text-muted-foreground">
-                        Real deadline alerts and reminders connect once Supabase is live in Phase
-                        2+.
+                    <div className="rounded-xl border border-border bg-muted/45 p-3">
+                      <p className="font-medium text-foreground">No live notifications yet</p>
+                      <p className="mt-0.5 leading-relaxed text-muted-foreground">
+                        Real deadline reminders and account alerts will appear here once database
+                        modules connect.
                       </p>
                     </div>
                     <Button
@@ -470,10 +501,10 @@ export function AppShell() {
                       className="w-full"
                       onClick={() => {
                         setNotificationsOpenPath(null);
-                        toast.info("Notification center connected in Phase 2+");
+                        toast.info("Live notifications connect with future deadline modules.");
                       }}
                     >
-                      Acknowledge preview notice
+                      Close
                     </Button>
                   </div>
                 </div>
@@ -501,7 +532,7 @@ export function AppShell() {
               </button>
 
               {profileOpen && (
-                <div className="absolute right-0 top-12 z-40 w-64 rounded-2xl border border-border bg-popover p-4 shadow-xl">
+                <div className="absolute right-0 top-11 z-40 w-64 rounded-2xl border border-border bg-popover p-4 studysync-floating-surface">
                   <div className="flex items-center gap-3">
                     <Avatar initials={displayInitials} size="md" />
                     <div className="min-w-0">
@@ -565,7 +596,7 @@ export function AppShell() {
         {/* Page Content with smooth transition keyed on pathname */}
         <main
           key={location.pathname}
-          className="studysync-page-enter mx-auto w-full max-w-[1440px] flex-1 space-y-5 px-4 py-6 sm:px-6 lg:px-8"
+          className="studysync-page-enter mx-auto w-full max-w-[1380px] flex-1 space-y-6 px-4 py-7 sm:px-6 lg:px-10 lg:py-8"
         >
           {profileStatus === "missing_schema" && user && (
             <Alert variant="warning">
@@ -574,7 +605,7 @@ export function AppShell() {
                 <p className="font-semibold">Database schema pending Phase 2 migration</p>
                 <p className="mt-0.5 text-muted-foreground">
                   {profileError ??
-                    "Reconnect Supabase MCP to project clmthflfsgtvvktsiafp to create the profiles table and enable persistent onboarding/settings."}
+                    "Apply the Phase 2 Supabase profiles migration to enable persistent onboarding and settings."}
                 </p>
               </div>
             </Alert>
